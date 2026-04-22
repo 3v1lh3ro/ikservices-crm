@@ -18,11 +18,7 @@ export class ProcessStageEntity {
   @Column()
   order: number;
 
-  @Column({
-    type: 'enum',
-    enum: ['ACTIVE', 'IN_PROGRESS', 'WAITING_CLIENT', 'OVERDUE', 'COMPLETED'],
-    default: 'ACTIVE',
-  })
+  @Column({ type: 'varchar', default: 'DIAGNOSTIC' })
   status: string;
 
   @Column({ type: 'date', nullable: true })

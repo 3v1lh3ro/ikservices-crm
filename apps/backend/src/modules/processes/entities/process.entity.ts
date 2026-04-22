@@ -20,7 +20,10 @@ export class ProcessEntity {
   @Column()
   name: string;
 
-  @Column({ type: 'enum', enum: ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL'] })
+  @Column({
+    type: 'enum',
+    enum: ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL', 'MARKETING', 'OPERATIONS'],
+  })
   area: string;
 
   @Column()
@@ -51,10 +54,38 @@ export class ProcessEntity {
 
   @Column({
     type: 'enum',
-    enum: ['ACTIVE', 'IN_PROGRESS', 'WAITING_CLIENT', 'OVERDUE', 'COMPLETED'],
-    default: 'ACTIVE',
+    enum: ['DIAGNOSTIC', 'PROPOSAL_SENT', 'APPROVED', 'REJECTED', 'IN_EXECUTION', 'COMPLETED', 'SUSPENDED'],
+    enumName: 'processes_status_enum',
+    default: 'DIAGNOSTIC',
   })
   status: string;
+
+  // Campos de negocio (según doc)
+  @Column({ type: 'numeric', precision: 14, scale: 2, nullable: true })
+  negotiationValue: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  paymentReceiptFile: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  initialDiagnosis: string | null;
+
+  @ManyToOne(() => UserEntity, { nullable: true })
+  @JoinColumn({ name: 'approvedById' })
+  approvedBy: UserEntity | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  approvedById: string | null;
+
+  @ManyToOne(() => UserEntity, { nullable: true })
+  @JoinColumn({ name: 'elaboratedById' })
+  elaboratedBy: UserEntity | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  elaboratedById: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  observations: string | null;
 
   @OneToMany(() => ProcessStageEntity, (stage) => stage.process, { cascade: true })
   stages: ProcessStageEntity[];

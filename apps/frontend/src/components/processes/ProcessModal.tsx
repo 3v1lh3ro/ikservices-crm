@@ -6,62 +6,106 @@ import { usersService } from '../../services/users.service';
 import { clientsService } from '../../services/clients.service';
 import toast from 'react-hot-toast';
 
-const AREA_TYPES: Record<string, { value: string; label: string }[]> = {
+const AREA_TYPES: Record<string, Array<[string, string]>> = {
   MINTIC: [
-    { value: 'TIC_REGISTRATION', label: 'Registro TIC' },
-    { value: 'USER_CREATION_SER', label: 'Creacion usuario SER' },
-    { value: 'USER_CREATION_HECAA', label: 'Creacion usuario HECAA' },
-    { value: 'USER_CREATION_CRC', label: 'Creacion usuario CRC' },
-    { value: 'SER_QUARTERLY', label: 'Presentacion SER Trimestral' },
-    { value: 'HECAA_QUARTERLY', label: 'Presentacion HECAA Trimestral' },
-    { value: 'CRC_SEMIANNUAL', label: 'Presentacion CRC Semestral' },
-    { value: 'PERIOD_CORRECTION', label: 'Correccion de periodos' },
-    { value: 'AUDIT', label: 'Auditoria MinTIC / ANE' },
-    { value: 'EXEMPTION', label: 'Exoneracion' },
-    { value: 'ADMINISTRATIVE_RESPONSE', label: 'Respuesta actos administrativos' },
-    { value: 'CUN_IMPLEMENTATION', label: 'Implementacion CUN' },
-    { value: 'COVERAGE_MAP', label: 'Mapa de cobertura' },
-    { value: 'REGULATORY_WEBSITE', label: 'Pagina web normativa' },
+    ['TIC_REGISTRATION', 'Registro TIC'],
+    ['USER_CREATION_SER', 'Creación usuario SER'],
+    ['USER_CREATION_HECAA', 'Creación usuario HECAA'],
+    ['USER_CREATION_CRC', 'Creación usuario CRC'],
+    ['SER_QUARTERLY', 'Presentación SER Trimestral'],
+    ['HECAA_QUARTERLY', 'Presentación HECAA Trimestral'],
+    ['CRC_SEMIANNUAL', 'Presentación CRC Semestral'],
+    ['PERIOD_CORRECTION', 'Corrección de periodos atrasados'],
+    ['AUDIT', 'Auditoría MinTIC / ANE'],
+    ['EXEMPTION', 'Exoneración'],
+    ['ADMINISTRATIVE_RESPONSE', 'Respuesta actos administrativos'],
+    ['CUN_IMPLEMENTATION', 'Implementación CUN'],
+    ['COVERAGE_MAP', 'Mapa de cobertura'],
+    ['REGULATORY_WEBSITE', 'Página web normativa'],
+    ['ISP_LICENSE_REQUEST', 'Solicitud habilitación ISP'],
+    ['LICENSE_UPDATE', 'Actualización de licencia'],
+    ['INDICATORS_REPORT', 'Reporte de indicadores'],
   ],
   ACCOUNTING: [
-    { value: 'ELECTRONIC_INVOICING', label: 'Facturacion electronica' },
-    { value: 'ELECTRONIC_PAYROLL', label: 'Nomina electronica' },
-    { value: 'WITHHOLDING_TAX', label: 'Declaracion Rete Fuente' },
-    { value: 'ICA_DECLARATION', label: 'Declaracion ICA' },
-    { value: 'VAT_DECLARATION', label: 'Declaracion IVA' },
-    { value: 'INCOME_TAX', label: 'Declaracion de Renta' },
-    { value: 'EXOGENOUS_INFO', label: 'Informacion Exogena' },
-    { value: 'FINANCIAL_STATEMENTS', label: 'Estados financieros' },
-    { value: 'RECONCILIATIONS', label: 'Conciliaciones' },
-    { value: 'ACCOUNTING_AUDIT', label: 'Auditoria contable' },
+    ['INCOME_TAX', 'Declaración de Renta'],
+    ['VAT_DECLARATION', 'Declaración IVA'],
+    ['WITHHOLDING_TAX', 'Declaración Retefuente'],
+    ['EXOGENOUS_INFO', 'Información Exógena DIAN'],
+    ['ELECTRONIC_PAYROLL', 'Nómina electrónica'],
+    ['FINANCIAL_STATEMENTS', 'Estados financieros'],
+    ['ICA_DECLARATION', 'Declaración ICA'],
+    ['ELECTRONIC_INVOICING', 'Facturación electrónica'],
+    ['RECONCILIATIONS', 'Conciliaciones'],
+    ['ACCOUNTING_AUDIT', 'Auditoría contable'],
+    ['COMPANY_LIQUIDATION_ACC', 'Liquidación de empresa'],
+    ['COMPANY_CONSTITUTION', 'Constitución de empresa'],
+    ['MONTHLY_ACCOUNTING', 'Contabilidad mensual / outsourcing'],
+    ['PAYROLL_PREPARATION', 'Elaboración de nómina'],
+    ['TAX_ADVISORY', 'Asesoría tributaria puntual'],
   ],
   LEGAL: [
-    { value: 'CONTRACT_DRAFTING', label: 'Elaboracion de contratos' },
-    { value: 'STATUTE_REVIEW', label: 'Revision de estatutos' },
-    { value: 'MINUTES', label: 'Actas (asamblea / junta)' },
-    { value: 'REQUIREMENT_SUPPORT', label: 'Acompanamiento requerimientos' },
-    { value: 'PQRS', label: 'PQRS / Derecho de peticion' },
-    { value: 'COMPANY_LIQUIDATION', label: 'Liquidacion de empresa' },
+    ['CONTRACT_DRAFTING', 'Contratos comerciales y de servicios'],
+    ['PQRS', 'PQR (Peticiones, Quejas y Reclamos)'],
+    ['REQUIREMENT_SUPPORT', 'Respuesta requerimientos MinTIC'],
+    ['TUTELA', 'Tutelas'],
+    ['RIGHT_OF_PETITION', 'Derechos de petición'],
+    ['CORPORATE_CONSTITUTION', 'Constitución societaria (SAS, LTDA, SA)'],
+    ['LEASE_CONTRACT_REVIEW', 'Revisión contratos de arrendamiento'],
+    ['INTELLECTUAL_PROPERTY', 'Propiedad intelectual y marcas'],
+    ['STATUTE_REVIEW', 'Revisión de estatutos'],
+    ['MINUTES', 'Actas (asamblea / junta)'],
+    ['COMPANY_LIQUIDATION', 'Liquidación de empresa'],
   ],
   COMMERCIAL: [
-    { value: 'QUOTE', label: 'Cotizacion' },
-    { value: 'PROPOSAL', label: 'Propuesta' },
-    { value: 'NEGOTIATION', label: 'Negociacion' },
-    { value: 'COMMERCIAL_CLOSE', label: 'Cierre comercial' },
-    { value: 'SERVICE_ACTIVATION', label: 'Activacion de servicio' },
+    ['INTERNET_CAPACITY_SALE', 'Venta de capacidad de internet'],
+    ['NEGOTIATION', 'Negociaciones'],
+    ['ALLIANCES', 'Alianzas'],
+    ['PROPOSAL', 'Propuesta comercial'],
+    ['LEAD_TRACKING', 'Seguimiento de lead'],
+    ['CONTRACT_RENEWAL', 'Renovación de contrato'],
+    ['COMMERCIAL_CLOSE', 'Cierre de venta'],
+    ['QUOTE', 'Cotización'],
+    ['SERVICE_ACTIVATION', 'Activación de servicio'],
   ],
   TECHNICAL: [
-    { value: 'COVERAGE_MAP', label: 'Mapa de cobertura' },
-    { value: 'REGULATORY_WEBSITE', label: 'Pagina web normativa' },
+    ['SOFTWARE_IMPLEMENTATION', 'Implementación de software'],
+    ['REMOTE_SUPPORT', 'Soporte técnico remoto'],
+    ['SYSTEMS_AUDIT', 'Auditoría de sistemas'],
+    ['DATA_MIGRATION', 'Migración de datos'],
+    ['INFRASTRUCTURE_CONFIG', 'Configuración de infraestructura'],
   ],
+  MARKETING: [],
+  OPERATIONS: [],
 };
 
+const AREAS: Array<[string, string]> = [
+  ['MINTIC', 'MinTIC'],
+  ['ACCOUNTING', 'Contable'],
+  ['LEGAL', 'Jurídico'],
+  ['COMMERCIAL', 'Comercial'],
+  ['TECHNICAL', 'Técnico'],
+  ['MARKETING', 'Marketing'],
+  ['OPERATIONS', 'Operaciones'],
+];
+
+const STATUSES: Array<[string, string]> = [
+  ['DIAGNOSTIC', 'Diagnóstico'],
+  ['PROPOSAL_SENT', 'Propuesta enviada'],
+  ['APPROVED', 'Aprobado'],
+  ['REJECTED', 'Rechazado'],
+  ['IN_EXECUTION', 'En ejecución'],
+  ['COMPLETED', 'Finalizado'],
+  ['SUSPENDED', 'Suspendido'],
+];
+
 const DEFAULT_STAGES: Record<string, string[]> = {
-  MINTIC: ['Documentos', 'Diligenciamiento', 'Revision', 'Soporte', 'Entrega'],
-  ACCOUNTING: ['Recepcion', 'Conciliacion', 'Declaracion', 'Soporte', 'Entrega'],
-  LEGAL: ['Revision', 'Redaccion', 'Aprobacion', 'Entrega'],
-  COMMERCIAL: ['Prospeccion', 'Propuesta', 'Negociacion', 'Cierre', 'Activacion'],
-  TECHNICAL: ['Solicitud', 'Diseno', 'Revision', 'Publicacion', 'Entrega'],
+  MINTIC: ['Documentos', 'Diligenciamiento', 'Revisión', 'Soporte', 'Entrega'],
+  ACCOUNTING: ['Recepción', 'Conciliación', 'Declaración', 'Soporte', 'Entrega'],
+  LEGAL: ['Revisión', 'Redacción', 'Aprobación', 'Entrega'],
+  COMMERCIAL: ['Prospección', 'Propuesta', 'Negociación', 'Cierre', 'Activación'],
+  TECHNICAL: ['Solicitud', 'Diseño', 'Revisión', 'Publicación', 'Entrega'],
+  MARKETING: ['Briefing', 'Plan', 'Ejecución', 'Medición'],
+  OPERATIONS: ['Planeación', 'Ejecución', 'Control', 'Entrega'],
 };
 
 interface Props {
@@ -84,6 +128,12 @@ export default function ProcessModal({ open, onClose, onCreated, clientId }: Pro
     startDate: new Date().toISOString().split('T')[0],
     dueDate: '',
     priority: 'MEDIUM',
+    status: 'DIAGNOSTIC',
+    negotiationValue: '',
+    initialDiagnosis: '',
+    approvedById: '',
+    elaboratedById: '',
+    observations: '',
   });
   const [stages, setStages] = useState<string[]>(DEFAULT_STAGES['MINTIC']);
 
@@ -111,18 +161,33 @@ export default function ProcessModal({ open, onClose, onCreated, clientId }: Pro
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.assignedToId) return toast.error('Selecciona un responsable');
-    if (!form.dueDate) return toast.error('Ingresa la fecha limite');
+    if (!form.elaboratedById) return toast.error('Selecciona quién elabora el proceso');
+    if (!form.dueDate) return toast.error('Ingresa la fecha límite');
+    if (!form.negotiationValue) return toast.error('Ingresa el valor de negociación');
     setSaving(true);
     try {
-      await processesService.create({
+      const payload: Record<string, unknown> = {
         ...form,
         stages: stages.filter(s => s.trim()).map((name, order) => ({ name, order: order + 1 })),
+      };
+      // limpiar opcionales vacíos
+      ['approvedById', 'initialDiagnosis', 'observations'].forEach(k => {
+        if (!payload[k]) delete payload[k];
       });
+      await processesService.create(payload);
       toast.success('Proceso creado');
       onCreated();
       onClose();
-    } catch {
-      toast.error('Error al crear proceso');
+    } catch (err: any) {
+      const data = err?.response?.data;
+      if (data?.missingFields?.length) {
+        toast.error(
+          `Cliente incompleto: ${data.missingFields.join(', ')}`,
+          { duration: 7000 },
+        );
+      } else {
+        toast.error(data?.message ?? 'Error al crear proceso');
+      }
     } finally {
       setSaving(false);
     }
@@ -131,135 +196,143 @@ export default function ProcessModal({ open, onClose, onCreated, clientId }: Pro
   const areaTypes = AREA_TYPES[form.area] || [];
 
   return (
-    <Modal open={open} onClose={onClose} title="Nuevo Proceso" size="lg">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {/* Nombre */}
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Nombre del proceso *
-            </label>
-            <input
-              className="input"
-              value={form.name}
-              onChange={e => set('name', e.target.value)}
-              placeholder="Ej: Registro TIC - Redes del Sur"
-              required
-            />
-          </div>
-
-          {/* Area */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Area *</label>
-            <select className="input" value={form.area} onChange={e => handleAreaChange(e.target.value)}>
-              <option value="MINTIC">MinTIC</option>
-              <option value="ACCOUNTING">Contable</option>
-              <option value="LEGAL">Juridico</option>
-              <option value="COMMERCIAL">Comercial</option>
-              <option value="TECHNICAL">Tecnico</option>
-            </select>
-          </div>
-
-          {/* Tipo */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Tipo de proceso *
-            </label>
-            <select
-              className="input"
-              value={form.processType}
-              onChange={e => set('processType', e.target.value)}
-              required
-            >
-              <option value="">Seleccionar...</option>
-              {areaTypes.map(t => (
-                <option key={t.value} value={t.value}>{t.label}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Cliente (solo si no viene fijo) */}
-          {!clientId && (
+    <Modal open={open} onClose={onClose} title="Nuevo Proceso" size="xl">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Identificación */}
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Identificación</h4>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre del proceso *</label>
+              <input className="input" value={form.name} onChange={e => set('name', e.target.value)} required placeholder="Ej: Declaración de Renta PN 2025" />
+            </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Cliente *</label>
-              <select
-                className="input"
-                value={form.clientId}
-                onChange={e => set('clientId', e.target.value)}
-                required
-              >
-                <option value="">Seleccionar cliente...</option>
-                {clients.map(c => (
-                  <option key={c.id} value={c.id}>{c.fullName}</option>
-                ))}
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Área *</label>
+              <select className="input" value={form.area} onChange={e => handleAreaChange(e.target.value)}>
+                {AREAS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </div>
-          )}
-
-          {/* Responsable */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Responsable *
-            </label>
-            <select
-              className="input"
-              value={form.assignedToId}
-              onChange={e => set('assignedToId', e.target.value)}
-              required
-            >
-              <option value="">Seleccionar responsable...</option>
-              {users.map(u => (
-                <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>
-              ))}
-            </select>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Tipo de proceso *</label>
+              <select className="input" value={form.processType} onChange={e => set('processType', e.target.value)} required>
+                <option value="">Seleccionar...</option>
+                {areaTypes.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </div>
+            {!clientId && (
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Cliente *</label>
+                <select className="input" value={form.clientId} onChange={e => set('clientId', e.target.value)} required>
+                  <option value="">Seleccionar cliente...</option>
+                  {clients.map(c => <option key={c.id} value={c.id}>{c.fullName}</option>)}
+                </select>
+              </div>
+            )}
           </div>
+        </div>
 
-          {/* Fecha inicio */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Fecha inicio *
-            </label>
-            <input
-              type="date"
-              className="input"
-              value={form.startDate}
-              onChange={e => set('startDate', e.target.value)}
-              required
-            />
+        {/* Responsables */}
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Responsables</h4>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Responsable (asignado) *</label>
+              <select className="input" value={form.assignedToId} onChange={e => set('assignedToId', e.target.value)} required>
+                <option value="">Seleccionar...</option>
+                {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Elaborado por *</label>
+              <select className="input" value={form.elaboratedById} onChange={e => set('elaboratedById', e.target.value)} required>
+                <option value="">Seleccionar...</option>
+                {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Aprobado por</label>
+              <select className="input" value={form.approvedById} onChange={e => set('approvedById', e.target.value)}>
+                <option value="">Seleccionar (opcional)...</option>
+                {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Estado inicial</label>
+              <select className="input" value={form.status} onChange={e => set('status', e.target.value)}>
+                {STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </div>
           </div>
+        </div>
 
-          {/* Fecha limite */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Fecha limite *
-            </label>
-            <input
-              type="date"
-              className="input"
-              value={form.dueDate}
-              onChange={e => set('dueDate', e.target.value)}
-              required
-            />
+        {/* Fechas y prioridad */}
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Planeación</h4>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha inicio *</label>
+              <input type="date" className="input" value={form.startDate} onChange={e => set('startDate', e.target.value)} required />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha finalización *</label>
+              <input type="date" className="input" value={form.dueDate} onChange={e => set('dueDate', e.target.value)} required />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Prioridad</label>
+              <select className="input" value={form.priority} onChange={e => set('priority', e.target.value)}>
+                <option value="LOW">Baja</option>
+                <option value="MEDIUM">Media</option>
+                <option value="HIGH">Alta</option>
+                <option value="URGENT">Urgente</option>
+              </select>
+            </div>
           </div>
+        </div>
 
-          {/* Prioridad */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Prioridad</label>
-            <select className="input" value={form.priority} onChange={e => set('priority', e.target.value)}>
-              <option value="LOW">Baja</option>
-              <option value="MEDIUM">Media</option>
-              <option value="HIGH">Alta</option>
-              <option value="URGENT">Urgente</option>
-            </select>
+        {/* Datos de negocio */}
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Datos de negocio</h4>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Valor de negociación (COP) *</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                className="input"
+                value={form.negotiationValue}
+                onChange={e => set('negotiationValue', e.target.value)}
+                required
+                placeholder="350000"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Diagnóstico inicial</label>
+              <textarea
+                className="input"
+                rows={2}
+                value={form.initialDiagnosis}
+                onChange={e => set('initialDiagnosis', e.target.value)}
+                placeholder="Ej: Empresa sin declarar renta desde 2022"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Observaciones</label>
+              <textarea
+                className="input"
+                rows={2}
+                value={form.observations}
+                onChange={e => set('observations', e.target.value)}
+                placeholder="Notas internas del proceso"
+              />
+            </div>
           </div>
         </div>
 
         {/* Etapas */}
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Etapas del proceso
-            </label>
+            <h4 className="text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Etapas del proceso</h4>
             <button type="button" onClick={addStage} className="flex items-center gap-1 text-xs text-brand-500 hover:text-brand-600">
               <HiOutlinePlus className="h-4 w-4" /> Agregar etapa
             </button>
@@ -277,11 +350,7 @@ export default function ProcessModal({ open, onClose, onCreated, clientId }: Pro
                   placeholder={`Etapa ${i + 1}`}
                 />
                 {stages.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => removeStage(i)}
-                    className="text-red-400 hover:text-red-600"
-                  >
+                  <button type="button" onClick={() => removeStage(i)} className="text-red-400 hover:text-red-600">
                     <HiOutlineTrash className="h-4 w-4" />
                   </button>
                 )}
@@ -291,9 +360,7 @@ export default function ProcessModal({ open, onClose, onCreated, clientId }: Pro
         </div>
 
         <div className="flex justify-end gap-3 pt-2">
-          <button type="button" onClick={onClose} className="btn-secondary">
-            Cancelar
-          </button>
+          <button type="button" onClick={onClose} className="btn-secondary">Cancelar</button>
           <button type="submit" disabled={saving} className="btn-primary disabled:opacity-50">
             {saving ? 'Guardando...' : 'Crear Proceso'}
           </button>

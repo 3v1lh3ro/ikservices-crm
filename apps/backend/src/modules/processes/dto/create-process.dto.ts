@@ -1,6 +1,9 @@
-import { IsString, IsEnum, IsUUID, IsDateString, IsOptional, IsArray, ValidateNested, IsInt, Min } from 'class-validator';
+import { IsString, IsEnum, IsUUID, IsDateString, IsOptional, IsArray, ValidateNested, IsInt, Min, IsNumberString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+
+const AREAS = ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL', 'MARKETING', 'OPERATIONS'];
+const STATUSES = ['DIAGNOSTIC', 'PROPOSAL_SENT', 'APPROVED', 'REJECTED', 'IN_EXECUTION', 'COMPLETED', 'SUSPENDED'];
 
 class CreateStageDto {
   @ApiProperty({ example: 'Recepcion de documentos' })
@@ -18,8 +21,8 @@ export class CreateProcessDto {
   @IsString()
   name: string;
 
-  @ApiProperty({ enum: ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL'] })
-  @IsEnum(['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL'])
+  @ApiProperty({ enum: AREAS })
+  @IsEnum(AREAS)
   area: string;
 
   @ApiProperty({ example: 'TIC_REGISTRATION' })
@@ -46,6 +49,41 @@ export class CreateProcessDto {
   @IsOptional()
   @IsEnum(['LOW', 'MEDIUM', 'HIGH', 'URGENT'])
   priority?: string;
+
+  @ApiPropertyOptional({ enum: STATUSES })
+  @IsOptional()
+  @IsEnum(STATUSES)
+  status?: string;
+
+  @ApiPropertyOptional({ example: '350000.00' })
+  @IsOptional()
+  @IsNumberString()
+  negotiationValue?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  paymentReceiptFile?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  initialDiagnosis?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  approvedById?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  elaboratedById?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  observations?: string;
 
   @ApiPropertyOptional({ type: [CreateStageDto] })
   @IsOptional()
