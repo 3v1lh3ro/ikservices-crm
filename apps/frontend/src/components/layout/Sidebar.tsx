@@ -11,6 +11,7 @@ import {
   HiOutlineShieldCheck,
   HiOutlineKey,
   HiOutlineLockClosed,
+  HiOutlineCash,
 } from 'react-icons/hi';
 import { useAuth } from '../../context/AuthContext';
 
@@ -26,6 +27,7 @@ const mainMenu = [
   { path: '/processes', label: 'Procesos', icon: HiOutlineCog },
   { path: '/activities', label: 'Actividades', icon: HiOutlineClipboardList },
   { path: '/documents', label: 'Documentos', icon: HiOutlineFolder },
+  { path: '/finances', label: 'Finanzas', icon: HiOutlineCash },
 ];
 
 const adminMenu = [

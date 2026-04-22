@@ -9,6 +9,7 @@ import ClientDetailPage from './pages/clients/ClientDetailPage';
 import ProcessesListPage from './pages/processes/ProcessesListPage';
 import ActivitiesListPage from './pages/activities/ActivitiesListPage';
 import DocumentsListPage from './pages/documents/DocumentsListPage';
+import FinancesPage from './pages/finances/FinancesPage';
 import UsersPage from './pages/admin/UsersPage';
 import AuditLogsPage from './pages/admin/AuditLogsPage';
 import RolePermissionsPage from './pages/admin/RolePermissionsPage';
@@ -47,6 +48,7 @@ export default function App() {
                   <Route path="/processes" element={<ProcessesListPage />} />
                   <Route path="/activities" element={<ActivitiesListPage />} />
                   <Route path="/documents" element={<DocumentsListPage />} />
+                  <Route path="/finances" element={<FinancesPage />} />
                   <Route
                     path="/admin/users"
                     element={
