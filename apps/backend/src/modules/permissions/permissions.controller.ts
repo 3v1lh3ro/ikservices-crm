@@ -2,12 +2,13 @@ import { Controller, Get, Put, Param, Body, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { PermissionsGuard } from '../../common/guards/permissions.guard';
+import { RequirePermission } from '../../common/decorators/permission.decorator';
 import { PermissionsService, RolePermissionsMap } from './permissions.service';
 
 @ApiTags('Permissions')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Controller('permissions')
 export class PermissionsController {
   constructor(private readonly permissionsService: PermissionsService) {}
@@ -25,7 +26,7 @@ export class PermissionsController {
   }
 
   @Put(':role')
-  @Roles('GERENTE')
+  @RequirePermission('permisos', 'editar')
   @ApiOperation({ summary: 'Actualizar permisos de un rol' })
   update(@Param('role') role: string, @Body('permissions') permissions: RolePermissionsMap) {
     return this.permissionsService.updateRole(role, permissions);

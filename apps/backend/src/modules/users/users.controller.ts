@@ -6,19 +6,22 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { PermissionsGuard } from '../../common/guards/permissions.guard';
 import { MasterPasswordGuard } from '../../common/guards/master-password.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { RequirePermission } from '../../common/decorators/permission.decorator';
 import { RequireMaster } from '../../common/decorators/require-master.decorator';
 
 @ApiTags('Users')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard, MasterPasswordGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard, MasterPasswordGuard)
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
-  @Roles('GERENTE')
+  @Roles('GERENTE', 'SUBGERENTE')
+  @RequirePermission('usuarios', 'crear')
   @ApiOperation({ summary: 'Crear usuario' })
   async create(@Body() dto: CreateUserDto) {
     const user = await this.usersService.create(dto);
@@ -27,7 +30,8 @@ export class UsersController {
   }
 
   @Get()
-  @Roles('GERENTE')
+  @Roles('GERENTE', 'SUBGERENTE')
+  @RequirePermission('usuarios', 'ver')
   @ApiOperation({ summary: 'Listar usuarios' })
   async findAll() {
     const users = await this.usersService.findAll();
@@ -42,7 +46,8 @@ export class UsersController {
   }
 
   @Put(':id')
-  @Roles('GERENTE')
+  @Roles('GERENTE', 'SUBGERENTE')
+  @RequirePermission('usuarios', 'editar')
   @RequireMaster('update_user_role')
   @ApiOperation({ summary: 'Actualizar usuario (cambio de rol requiere maestra)' })
   async update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
@@ -52,7 +57,8 @@ export class UsersController {
   }
 
   @Patch(':id/toggle-active')
-  @Roles('GERENTE')
+  @Roles('GERENTE', 'SUBGERENTE')
+  @RequirePermission('usuarios', 'editar')
   @ApiOperation({ summary: 'Activar / desactivar usuario' })
   async toggleActive(@Param('id') id: string, @Req() req: Request & { user: any }) {
     const user = await this.usersService.toggleActive(id, req.user.id);
@@ -61,7 +67,8 @@ export class UsersController {
   }
 
   @Put(':id/password')
-  @Roles('GERENTE')
+  @Roles('GERENTE', 'SUBGERENTE')
+  @RequirePermission('usuarios', 'editar')
   @ApiOperation({ summary: 'Cambiar contrasena de usuario' })
   async changePassword(
     @Param('id') id: string,
@@ -72,7 +79,8 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @Roles('GERENTE')
+  @Roles('GERENTE', 'SUBGERENTE')
+  @RequirePermission('usuarios', 'eliminar')
   @RequireMaster('delete_user')
   @ApiOperation({ summary: 'Eliminar usuario (requiere contraseña maestra)' })
   async remove(@Param('id') id: string, @Req() req: Request & { user: any }) {

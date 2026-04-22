@@ -3,6 +3,7 @@ import { HiOutlinePlus } from 'react-icons/hi';
 import api from '../../services/api';
 import ActivityModal from '../../components/activities/ActivityModal';
 import toast from 'react-hot-toast';
+import { usePermissions } from '../../context/PermissionsContext';
 
 const statusLabels: Record<string, { label: string; cls: string }> = {
   PENDING: { label: 'Pendiente', cls: 'badge-yellow' },
@@ -18,6 +19,7 @@ const areaLabels: Record<string, string> = {
 };
 
 export default function ActivitiesListPage() {
+  const { can } = usePermissions();
   const [activities, setActivities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -60,9 +62,11 @@ export default function ActivitiesListPage() {
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Actividades</h1>
           <p className="text-gray-500 dark:text-gray-400">Gestion de actividades y tareas</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-          <HiOutlinePlus className="h-5 w-5" /> Nueva Actividad
-        </button>
+        {can('actividades', 'crear') && (
+          <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
+            <HiOutlinePlus className="h-5 w-5" /> Nueva Actividad
+          </button>
+        )}
       </div>
 
       <div className="card overflow-x-auto">
@@ -71,9 +75,11 @@ export default function ActivitiesListPage() {
         ) : activities.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-gray-500 dark:text-gray-400">No hay actividades registradas</p>
-            <button onClick={() => setShowModal(true)} className="btn-primary mt-4 text-sm">
-              Crear primera actividad
-            </button>
+            {can('actividades', 'crear') && (
+              <button onClick={() => setShowModal(true)} className="btn-primary mt-4 text-sm">
+                Crear primera actividad
+              </button>
+            )}
           </div>
         ) : (
           <table className="w-full text-left">

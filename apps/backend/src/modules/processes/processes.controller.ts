@@ -4,23 +4,25 @@ import { ProcessesService } from './processes.service';
 import { CreateProcessDto } from './dto/create-process.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { PermissionsGuard } from '../../common/guards/permissions.guard';
+import { RequirePermission } from '../../common/decorators/permission.decorator';
 
 @ApiTags('Processes')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Controller('processes')
 export class ProcessesController {
   constructor(private readonly processesService: ProcessesService) {}
 
   @Post()
-  @Roles('GERENTE', 'SUBGERENTE', 'COORDINADORA_MINTIC', 'AUXILIAR_MINTIC', 'EJECUTIVO_SENIOR', 'EJECUTIVO_JUNIOR')
+  @RequirePermission('procesos', 'crear')
   @ApiOperation({ summary: 'Crear proceso' })
   create(@Body() dto: CreateProcessDto) {
     return this.processesService.create(dto);
   }
 
   @Get()
+  @RequirePermission('procesos', 'ver')
   @ApiOperation({ summary: 'Listar procesos' })
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
@@ -29,19 +31,21 @@ export class ProcessesController {
   }
 
   @Get(':id')
+  @RequirePermission('procesos', 'ver')
   @ApiOperation({ summary: 'Obtener proceso por ID' })
   findOne(@Param('id') id: string) {
     return this.processesService.findById(id);
   }
 
   @Get('client/:clientId')
+  @RequirePermission('procesos', 'ver')
   @ApiOperation({ summary: 'Procesos por cliente' })
   findByClient(@Param('clientId') clientId: string) {
     return this.processesService.findByClient(clientId);
   }
 
   @Put(':id')
-  @Roles('GERENTE', 'SUBGERENTE', 'COORDINADORA_MINTIC', 'AUXILIAR_MINTIC', 'EJECUTIVO_SENIOR', 'EJECUTIVO_JUNIOR')
+  @RequirePermission('procesos', 'editar')
   @ApiOperation({ summary: 'Actualizar proceso' })
   update(@Param('id') id: string, @Body() data: Partial<CreateProcessDto>) {
     return this.processesService.update(id, data as any);

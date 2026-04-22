@@ -14,6 +14,7 @@ import {
   HiOutlineCash,
 } from 'react-icons/hi';
 import { useAuth } from '../../context/AuthContext';
+import { usePermissions } from '../../context/PermissionsContext';
 
 interface SidebarProps {
   sidebarOpen: boolean;
@@ -22,25 +23,32 @@ interface SidebarProps {
 }
 
 const mainMenu = [
-  { path: '/dashboard', label: 'Dashboard', icon: HiOutlineHome },
-  { path: '/clients', label: 'Clientes', icon: HiOutlineUsers },
-  { path: '/processes', label: 'Procesos', icon: HiOutlineCog },
-  { path: '/activities', label: 'Actividades', icon: HiOutlineClipboardList },
-  { path: '/documents', label: 'Documentos', icon: HiOutlineFolder },
-  { path: '/finances', label: 'Finanzas', icon: HiOutlineCash },
+  { path: '/dashboard', label: 'Dashboard', icon: HiOutlineHome, module: 'dashboard' },
+  { path: '/clients', label: 'Clientes', icon: HiOutlineUsers, module: 'clientes' },
+  { path: '/processes', label: 'Procesos', icon: HiOutlineCog, module: 'procesos' },
+  { path: '/activities', label: 'Actividades', icon: HiOutlineClipboardList, module: 'actividades' },
+  { path: '/documents', label: 'Documentos', icon: HiOutlineFolder, module: 'documentos' },
+  { path: '/finances', label: 'Finanzas', icon: HiOutlineCash, module: 'finanzas' },
 ];
 
 const adminMenu = [
-  { path: '/admin/users', label: 'Usuarios', icon: HiOutlineUserGroup },
-  { path: '/admin/permissions', label: 'Permisos', icon: HiOutlineKey },
-  { path: '/admin/master-password', label: 'Contraseña Maestra', icon: HiOutlineLockClosed },
-  { path: '/admin/audit-logs', label: 'Logs de Auditoría', icon: HiOutlineShieldCheck },
+  { path: '/admin/users', label: 'Usuarios', icon: HiOutlineUserGroup, module: 'usuarios' },
+  { path: '/admin/permissions', label: 'Permisos', icon: HiOutlineKey, module: 'permisos' },
+  { path: '/admin/master-password', label: 'Contraseña Maestra', icon: HiOutlineLockClosed, adminOnly: true },
+  { path: '/admin/audit-logs', label: 'Logs de Auditoría', icon: HiOutlineShieldCheck, module: 'auditoria' },
 ];
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen, sidebarCollapsed }: SidebarProps) {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
+  const { can } = usePermissions();
   const isManager = user?.role === 'SUPER_ADMIN' || user?.role === 'GERENTE';
+
+  const visibleMain = mainMenu.filter(item => can(item.module, 'ver'));
+  const visibleAdmin = adminMenu.filter(item => {
+    if (item.adminOnly) return isManager;
+    return can(item.module!, 'ver');
+  });
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -101,7 +109,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, sidebarCollapsed 
               </p>
             )}
             <ul className="space-y-1">
-              {mainMenu.map((item) => (
+              {visibleMain.map((item) => (
                 <li key={item.path}>
                   <NavLink
                     to={item.path}
@@ -127,7 +135,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, sidebarCollapsed 
           </div>
 
           {/* Admin menu — MANAGER only */}
-          {isManager && (
+          {isManager && visibleAdmin.length > 0 && (
             <div>
               {!collapsed && (
                 <p className="mb-3 px-4 text-xs font-semibold uppercase text-gray-400 dark:text-gray-500">
@@ -138,7 +146,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, sidebarCollapsed 
                 <div className="mx-auto mb-3 h-px w-8 bg-gray-200 dark:bg-dark-300" />
               )}
               <ul className="space-y-1">
-                {adminMenu.map((item) => (
+                {visibleAdmin.map((item) => (
                   <li key={item.path}>
                     <NavLink
                       to={item.path}

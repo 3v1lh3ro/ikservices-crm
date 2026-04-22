@@ -4,20 +4,25 @@ import { HiOutlinePlus, HiOutlineCheckCircle } from 'react-icons/hi';
 import { processesService } from '../../services/processes.service';
 import ProcessModal from '../../components/processes/ProcessModal';
 import toast from 'react-hot-toast';
+import { usePermissions } from '../../context/PermissionsContext';
 
 const statusLabels: Record<string, { label: string; cls: string }> = {
-  ACTIVE: { label: 'Activo', cls: 'badge-green' },
-  IN_PROGRESS: { label: 'En Proceso', cls: 'badge-blue' },
-  WAITING_CLIENT: { label: 'Esperando Cliente', cls: 'badge-yellow' },
-  OVERDUE: { label: 'Vencido', cls: 'badge-red' },
+  DIAGNOSTIC: { label: 'Diagnóstico', cls: 'badge-blue' },
+  PROPOSAL_SENT: { label: 'Propuesta enviada', cls: 'badge-yellow' },
+  APPROVED: { label: 'Aprobado', cls: 'badge-green' },
+  REJECTED: { label: 'Rechazado', cls: 'badge-red' },
+  IN_EXECUTION: { label: 'En ejecución', cls: 'badge-blue' },
   COMPLETED: { label: 'Finalizado', cls: 'badge-green' },
+  SUSPENDED: { label: 'Suspendido', cls: 'badge-yellow' },
 };
 const areaLabels: Record<string, string> = {
   MINTIC: 'MinTIC', ACCOUNTING: 'Contable',
-  LEGAL: 'Juridico', COMMERCIAL: 'Comercial', TECHNICAL: 'Tecnico',
+  LEGAL: 'Jurídico', COMMERCIAL: 'Comercial', TECHNICAL: 'Técnico',
+  MARKETING: 'Marketing', OPERATIONS: 'Operaciones',
 };
 
 export default function ProcessesListPage() {
+  const { can } = usePermissions();
   const [processes, setProcesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -55,9 +60,11 @@ export default function ProcessesListPage() {
             Gestion de procesos MinTIC, contables, juridicos y comerciales
           </p>
         </div>
-        <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-          <HiOutlinePlus className="h-5 w-5" /> Nuevo Proceso
-        </button>
+        {can('procesos', 'crear') && (
+          <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
+            <HiOutlinePlus className="h-5 w-5" /> Nuevo Proceso
+          </button>
+        )}
       </div>
 
       <div className="card overflow-x-auto">
@@ -66,9 +73,11 @@ export default function ProcessesListPage() {
         ) : processes.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-gray-500 dark:text-gray-400">No hay procesos registrados</p>
-            <button onClick={() => setShowModal(true)} className="btn-primary mt-4 text-sm">
-              Crear primer proceso
-            </button>
+            {can('procesos', 'crear') && (
+              <button onClick={() => setShowModal(true)} className="btn-primary mt-4 text-sm">
+                Crear primer proceso
+              </button>
+            )}
           </div>
         ) : (
           <table className="w-full text-left">
@@ -96,7 +105,7 @@ export default function ProcessesListPage() {
                     ) : '—'}
                   </td>
                   <td className="px-4 py-3">
-                    {editingId === p.id ? (
+                    {can('procesos', 'editar') && editingId === p.id ? (
                       <select
                         className="input py-1 text-xs"
                         value={p.status}
@@ -109,7 +118,7 @@ export default function ProcessesListPage() {
                         ))}
                       </select>
                     ) : (
-                      <button onClick={() => setEditingId(p.id)}>
+                      <button onClick={() => can('procesos', 'editar') && setEditingId(p.id)} disabled={!can('procesos', 'editar')}>
                         <span className={statusLabels[p.status]?.cls || 'badge-green'}>
                           {statusLabels[p.status]?.label || p.status}
                         </span>
@@ -121,13 +130,15 @@ export default function ProcessesListPage() {
                     {p.dueDate ? new Date(p.dueDate).toLocaleDateString('es-CO') : '—'}
                   </td>
                   <td className="px-4 py-3">
-                    <button
-                      onClick={() => updateStatus(p.id, 'COMPLETED')}
-                      className="text-green-500 hover:text-green-700"
-                      title="Marcar finalizado"
-                    >
-                      <HiOutlineCheckCircle className="h-5 w-5" />
-                    </button>
+                    {can('procesos', 'editar') && (
+                      <button
+                        onClick={() => updateStatus(p.id, 'COMPLETED')}
+                        className="text-green-500 hover:text-green-700"
+                        title="Marcar finalizado"
+                      >
+                        <HiOutlineCheckCircle className="h-5 w-5" />
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

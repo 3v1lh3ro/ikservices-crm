@@ -11,6 +11,7 @@ import Modal from '../../components/common/Modal';
 import { usersService, UserDto, CreateUserPayload, UpdateUserPayload } from '../../services/users.service';
 import { useAuth } from '../../context/AuthContext';
 import { useMasterPassword } from '../../context/MasterPasswordContext';
+import { usePermissions } from '../../context/PermissionsContext';
 
 const ROLES = [
   'SUPER_ADMIN', 'GERENTE', 'SUBGERENTE',
@@ -90,6 +91,7 @@ const EMPTY_FORM: UserFormData = {
 export default function UsersPage() {
   const { user: currentUser } = useAuth();
   const { requireMaster } = useMasterPassword();
+  const { can } = usePermissions();
   const [users, setUsers] = useState<UserDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -281,10 +283,12 @@ export default function UsersPage() {
             Administración de usuarios y roles
           </p>
         </div>
-        <button className="btn-primary flex items-center gap-2" onClick={openCreate}>
-          <HiOutlinePlus className="h-5 w-5" />
-          Nuevo Usuario
-        </button>
+        {can('usuarios', 'crear') && (
+          <button className="btn-primary flex items-center gap-2" onClick={openCreate}>
+            <HiOutlinePlus className="h-5 w-5" />
+            Nuevo Usuario
+          </button>
+        )}
       </div>
 
       {/* Filters */}
@@ -375,21 +379,25 @@ export default function UsersPage() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center justify-end gap-2">
-                      <button
-                        onClick={() => openEdit(u)}
-                        className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-300 dark:hover:text-white"
-                        title="Editar"
-                      >
-                        <HiOutlinePencil className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => openPasswordModal(u)}
-                        className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-300 dark:hover:text-white"
-                        title="Cambiar contraseña"
-                      >
-                        <HiOutlineLockClosed className="h-4 w-4" />
-                      </button>
-                      {u.id !== currentUser?.id && (
+                      {can('usuarios', 'editar') && (
+                        <button
+                          onClick={() => openEdit(u)}
+                          className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-300 dark:hover:text-white"
+                          title="Editar"
+                        >
+                          <HiOutlinePencil className="h-4 w-4" />
+                        </button>
+                      )}
+                      {can('usuarios', 'editar') && (
+                        <button
+                          onClick={() => openPasswordModal(u)}
+                          className="rounded p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-300 dark:hover:text-white"
+                          title="Cambiar contraseña"
+                        >
+                          <HiOutlineLockClosed className="h-4 w-4" />
+                        </button>
+                      )}
+                      {can('usuarios', 'eliminar') && u.id !== currentUser?.id && (
                         <button
                           onClick={() => handleDelete(u)}
                           className="rounded p-1.5 text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"

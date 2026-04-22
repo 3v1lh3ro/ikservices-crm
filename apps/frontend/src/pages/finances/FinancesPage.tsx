@@ -7,6 +7,7 @@ import {
 import { paymentsService, Payment, CarteraEntry } from '../../services/payments.service';
 import PaymentModal from '../../components/payments/PaymentModal';
 import { useMasterPassword } from '../../context/MasterPasswordContext';
+import { usePermissions } from '../../context/PermissionsContext';
 
 const statusLabels: Record<string, { label: string; cls: string }> = {
   PENDING: { label: 'Pendiente', cls: 'badge-yellow' },
@@ -35,6 +36,7 @@ function formatCOP(value: string | number): string {
 
 export default function FinancesPage() {
   const { requireMaster } = useMasterPassword();
+  const { can } = usePermissions();
   const [payments, setPayments] = useState<Payment[]>([]);
   const [cartera, setCartera] = useState<CarteraEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -119,12 +121,16 @@ export default function FinancesPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={handleUpdateOverdue} className="btn-secondary flex items-center gap-2" title="Marca como OVERDUE los pagos cuyo vencimiento ya pasó">
-            <HiOutlineRefresh className="h-5 w-5" /> Actualizar mora
-          </button>
-          <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-            <HiOutlinePlus className="h-5 w-5" /> Nuevo pago
-          </button>
+          {can('finanzas', 'editar') && (
+            <button onClick={handleUpdateOverdue} className="btn-secondary flex items-center gap-2" title="Marca como OVERDUE los pagos cuyo vencimiento ya pasó">
+              <HiOutlineRefresh className="h-5 w-5" /> Actualizar mora
+            </button>
+          )}
+          {can('finanzas', 'crear') && (
+            <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
+              <HiOutlinePlus className="h-5 w-5" /> Nuevo pago
+            </button>
+          )}
         </div>
       </div>
 
@@ -257,7 +263,7 @@ export default function FinancesPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-2">
-                      {p.status !== 'PAID' && p.status !== 'CANCELLED' && (
+                      {can('finanzas', 'editar') && p.status !== 'PAID' && p.status !== 'CANCELLED' && (
                         registering === p.id ? (
                           <div className="flex items-center gap-1">
                             <input
@@ -277,9 +283,11 @@ export default function FinancesPage() {
                           </button>
                         )
                       )}
-                      <button onClick={() => handleDelete(p)} className="rounded p-1.5 text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20" title="Eliminar">
-                        <HiOutlineTrash className="h-4 w-4" />
-                      </button>
+                      {can('finanzas', 'eliminar') && (
+                        <button onClick={() => handleDelete(p)} className="rounded p-1.5 text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20" title="Eliminar">
+                          <HiOutlineTrash className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

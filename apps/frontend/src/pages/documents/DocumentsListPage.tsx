@@ -5,6 +5,7 @@ import DocumentUploadModal from '../../components/documents/DocumentUploadModal'
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { useMasterPassword } from '../../context/MasterPasswordContext';
+import { usePermissions } from '../../context/PermissionsContext';
 
 const areaLabels: Record<string, string> = {
   MINTIC: 'MinTIC', ACCOUNTING: 'Contabilidad',
@@ -20,6 +21,7 @@ const statusLabels: Record<string, { label: string; cls: string }> = {
 
 export default function DocumentsListPage() {
   const { requireMaster } = useMasterPassword();
+  const { can } = usePermissions();
   const [documents, setDocuments] = useState<any[]>([]);
   const [clients, setClients] = useState<{ id: string; fullName: string }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,9 +73,11 @@ export default function DocumentsListPage() {
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Documentos</h1>
           <p className="text-gray-500 dark:text-gray-400">Gestion documental por area</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-          <HiOutlineUpload className="h-5 w-5" /> Subir Documento
-        </button>
+        {can('documentos', 'crear') && (
+          <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
+            <HiOutlineUpload className="h-5 w-5" /> Subir Documento
+          </button>
+        )}
       </div>
 
       {/* Area folders (filtro visual) */}
@@ -162,13 +166,15 @@ export default function DocumentsListPage() {
                       >
                         <HiOutlineDownload className="h-5 w-5" />
                       </a>
-                      <button
-                        onClick={() => deleteDoc(doc.id)}
-                        className="text-red-400 hover:text-red-600"
-                        title="Eliminar"
-                      >
-                        <HiOutlineTrash className="h-5 w-5" />
-                      </button>
+                      {can('documentos', 'eliminar') && (
+                        <button
+                          onClick={() => deleteDoc(doc.id)}
+                          className="text-red-400 hover:text-red-600"
+                          title="Eliminar"
+                        >
+                          <HiOutlineTrash className="h-5 w-5" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

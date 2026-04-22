@@ -4,6 +4,7 @@ import { HiOutlinePlus, HiOutlineSearch } from 'react-icons/hi';
 import { clientsService } from '../../services/clients.service';
 import ClientModal from '../../components/clients/ClientModal';
 import toast from 'react-hot-toast';
+import { usePermissions } from '../../context/PermissionsContext';
 
 const trafficLightColors: Record<string, string> = {
   GREEN: 'bg-green-500', YELLOW: 'bg-yellow-500', RED: 'bg-red-500', BLUE: 'bg-blue-500',
@@ -35,6 +36,7 @@ const classificationLabels: Record<string, { label: string; cls: string }> = {
 };
 
 export default function ClientsListPage() {
+  const { can } = usePermissions();
   const [clients, setClients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -73,9 +75,11 @@ export default function ClientsListPage() {
             {clients.length} cliente{clients.length !== 1 ? 's' : ''} registrados
           </p>
         </div>
-        <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-          <HiOutlinePlus className="h-5 w-5" /> Nuevo Cliente
-        </button>
+        {can('clientes', 'crear') && (
+          <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
+            <HiOutlinePlus className="h-5 w-5" /> Nuevo Cliente
+          </button>
+        )}
       </div>
 
       {/* Filtros */}
