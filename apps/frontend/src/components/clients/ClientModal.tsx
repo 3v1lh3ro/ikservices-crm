@@ -9,33 +9,88 @@ interface Props {
   onCreated: () => void;
 }
 
+const CLIENT_TYPES: Array<[string, string]> = [
+  ['ISP', 'ISP (Proveedor de Internet)'],
+  ['CLIENTE_ACTIVO', 'Cliente Activo'],
+  ['CLIENTE_EN_PROCESO', 'Cliente en Proceso'],
+  ['CLIENTE_POTENCIAL', 'Cliente Potencial (Lead)'],
+  ['CLIENTE_INACTIVO', 'Cliente Inactivo'],
+  ['CLIENTE_MOROSO', 'Cliente Moroso'],
+  ['CLIENTE_CORPORATIVO', 'Cliente Corporativo'],
+  ['CLIENTE_ALIADO', 'Aliado Estratégico'],
+  ['CLIENTE_GUBERNAMENTAL', 'Gubernamental'],
+  ['CLIENTE_INTERNACIONAL', 'Internacional'],
+  ['PROSPECTO_FRIO', 'Prospecto Frío'],
+  ['CLIENTE_SUSPENDIDO', 'Suspendido'],
+  ['CLIENTE_PERDIDO', 'Perdido'],
+  ['REFERIDO', 'Referido'],
+];
+
+const CLIENT_ORIGINS: Array<[string, string]> = [
+  ['REFERIDO', 'Referido'],
+  ['BASE_DATOS_DATIC', 'Base de datos (DATIC)'],
+  ['EVENTO', 'Evento (Andina Link, feria)'],
+  ['REDES_SOCIALES', 'Redes sociales (FB, IG, TikTok)'],
+  ['PAGINA_WEB', 'Página web'],
+  ['WHATSAPP', 'WhatsApp'],
+  ['LLAMADA_FRIA', 'Llamada en frío'],
+  ['EMAIL_MARKETING', 'Email marketing'],
+  ['ALIANZAS', 'Alianzas comerciales'],
+  ['PUBLICIDAD_PAGA', 'Publicidad paga (Meta / Google Ads)'],
+  ['RECOMPRA', 'Recompra / cliente antiguo'],
+  ['ONE_TO_ONE', 'One to One (voz a voz)'],
+  ['VISITA_PRESENCIAL', 'Visita presencial'],
+  ['OTRO', 'Otro'],
+];
+
+const TAX_REGIMES: Array<[string, string]> = [
+  ['COMUN', 'Común'],
+  ['SIMPLIFICADO', 'Simplificado'],
+  ['ESPECIAL', 'Especial'],
+  ['GRAN_CONTRIBUYENTE', 'Gran Contribuyente'],
+  ['REGIMEN_SIMPLE', 'Régimen Simple de Tributación'],
+  ['NO_RESPONSABLE_IVA', 'No Responsable de IVA'],
+];
+
+const DIAN_RESPONSIBILITIES = [
+  'IVA', 'Retefuente', 'ICA', 'Renta',
+  'Información Exógena', 'Nómina Electrónica',
+  'Facturación Electrónica', 'Autorretenedor',
+];
+
 export default function ClientModal({ open, onClose, onCreated }: Props) {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
-    fullName: '', clientType: 'PROSPECT', documentIdType: 'NIT', documentNumber: '',
+    fullName: '', clientType: 'CLIENTE_POTENCIAL', documentIdType: 'NIT', documentNumber: '',
     phone: '', email: '', address: '', city: 'Pasto', department: 'Narino',
-    origin: 'COMMERCIAL_CALL', contactPreference: 'WHATSAPP',
+    origin: 'LLAMADA_FRIA', contactPreference: 'WHATSAPP',
     classification: 'PROSPECT_COLD', trafficLight: 'GREEN',
     companyName: '', nit: '', companyType: '', legalRepresentative: '',
     companyPhone: '', corporateEmail: '', companyAddress: '', companyCity: '', companyWebsite: '',
+    niifGroup: '', taxRegime: '', ciiuCode: '', ciiuDescription: '',
   });
+  const [dianResp, setDianResp] = useState<string[]>([]);
 
   const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
+
+  const toggleDian = (r: string) => {
+    setDianResp(prev => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r]);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const payload: Record<string, unknown> = { ...form };
-      ['companyName', 'nit', 'companyType', 'legalRepresentative'].forEach(k => {
+      const payload: Record<string, unknown> = { ...form, dianResponsibilities: dianResp };
+      ['companyType', 'niifGroup', 'taxRegime', 'ciiuCode', 'ciiuDescription'].forEach(k => {
         if (!payload[k]) delete payload[k];
       });
       await clientsService.create(payload);
       toast.success('Cliente creado');
       onCreated();
       onClose();
-    } catch {
-      toast.error('Error al crear cliente');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message ?? 'Error al crear cliente');
     } finally {
       setSaving(false);
     }
@@ -44,38 +99,35 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
   return (
     <Modal open={open} onClose={onClose} title="Nuevo Cliente" size="xl">
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Identificacion */}
+        {/* Identificación */}
         <div>
-          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Identificacion</h4>
+          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Identificación</h4>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre completo / Razon social *</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre completo / Razón social *</label>
               <input className="input" value={form.fullName} onChange={e => set('fullName', e.target.value)} required placeholder="Redes del Sur S.A.S." />
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Tipo de cliente *</label>
               <select className="input" value={form.clientType} onChange={e => set('clientType', e.target.value)}>
-                <option value="ISP_ACTIVE">ISP Activo</option>
-                <option value="ISP_IN_CREATION">ISP en Creacion</option>
-                <option value="CORPORATE">Corporativo</option>
-                <option value="PROSPECT">Prospecto</option>
+                {CLIENT_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Tipo documento *</label>
               <select className="input" value={form.documentIdType} onChange={e => set('documentIdType', e.target.value)}>
-                <option value="CC">Cedula de Ciudadania</option>
+                <option value="CC">Cédula de Ciudadanía</option>
                 <option value="NIT">NIT</option>
-                <option value="CE">Cedula Extranjeria</option>
+                <option value="CE">Cédula Extranjería</option>
                 <option value="PASSPORT">Pasaporte</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Numero de documento *</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Número de documento *</label>
               <input className="input" value={form.documentNumber} onChange={e => set('documentNumber', e.target.value)} required placeholder="900123456-7" />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Semaforo comercial</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Semáforo comercial</label>
               <select className="input" value={form.trafficLight} onChange={e => set('trafficLight', e.target.value)}>
                 <option value="GREEN">Verde - Activo</option>
                 <option value="YELLOW">Amarillo - En proceso</option>
@@ -91,15 +143,15 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
           <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Contacto</h4>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Telefono *</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Teléfono *</label>
               <input className="input" value={form.phone} onChange={e => set('phone', e.target.value)} required placeholder="3146605762" />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Correo electronico *</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Correo electrónico *</label>
               <input type="email" className="input" value={form.email} onChange={e => set('email', e.target.value)} required placeholder="cliente@empresa.com" />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Direccion *</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Dirección *</label>
               <input className="input" value={form.address} onChange={e => set('address', e.target.value)} required placeholder="Carrera 9 #M36" />
             </div>
             <div>
@@ -111,15 +163,9 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
               <input className="input" value={form.department} onChange={e => set('department', e.target.value)} required />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Como llego el cliente</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Cómo llegó el cliente *</label>
               <select className="input" value={form.origin} onChange={e => set('origin', e.target.value)}>
-                <option value="SOCIAL_MEDIA">Redes sociales</option>
-                <option value="WEBSITE">Pagina web</option>
-                <option value="REFERRAL">Referido</option>
-                <option value="COMMERCIAL_CALL">Llamada comercial</option>
-                <option value="EVENT">Evento / Feria</option>
-                <option value="ADVERTISING">Publicidad</option>
-                <option value="OTHER">Otro</option>
+                {CLIENT_ORIGINS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </div>
             <div>
@@ -127,7 +173,7 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
               <select className="input" value={form.contactPreference} onChange={e => set('contactPreference', e.target.value)}>
                 <option value="WHATSAPP">WhatsApp</option>
                 <option value="CALL">Llamada</option>
-                <option value="EMAIL">Correo electronico</option>
+                <option value="EMAIL">Correo electrónico</option>
               </select>
             </div>
           </div>
@@ -138,12 +184,16 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
           <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Datos Empresariales</h4>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Razon social</label>
-              <input className="input" value={form.companyName} onChange={e => set('companyName', e.target.value)} />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Razón social *</label>
+              <input className="input" value={form.companyName} onChange={e => set('companyName', e.target.value)} required />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">NIT</label>
-              <input className="input" value={form.nit} onChange={e => set('nit', e.target.value)} />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">NIT *</label>
+              <input className="input" value={form.nit} onChange={e => set('nit', e.target.value)} required />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Representante legal *</label>
+              <input className="input" value={form.legalRepresentative} onChange={e => set('legalRepresentative', e.target.value)} required />
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Tipo de empresa</label>
@@ -154,16 +204,12 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
                 <option value="NATURAL_PERSON">Persona Natural</option>
                 <option value="COOPERATIVE">Cooperativa</option>
                 <option value="SA">S.A.</option>
-                <option value="FOUNDATION">Fundacion</option>
+                <option value="FOUNDATION">Fundación</option>
                 <option value="OTHER">Otra</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Representante legal</label>
-              <input className="input" value={form.legalRepresentative} onChange={e => set('legalRepresentative', e.target.value)} />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Telefono empresa *</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Teléfono empresa *</label>
               <input className="input" value={form.companyPhone} onChange={e => set('companyPhone', e.target.value)} required placeholder="6027XXXXXX" />
             </div>
             <div>
@@ -171,7 +217,7 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
               <input type="email" className="input" value={form.corporateEmail} onChange={e => set('corporateEmail', e.target.value)} required placeholder="info@empresa.com" />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Direccion empresa *</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Dirección empresa *</label>
               <input className="input" value={form.companyAddress} onChange={e => set('companyAddress', e.target.value)} required placeholder="Calle 18 #25-30" />
             </div>
             <div>
@@ -179,8 +225,58 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
               <input className="input" value={form.companyCity} onChange={e => set('companyCity', e.target.value)} required placeholder="Pasto" />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Pagina web *</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Página web *</label>
               <input className="input" value={form.companyWebsite} onChange={e => set('companyWebsite', e.target.value)} required placeholder="https://empresa.com" />
+            </div>
+          </div>
+        </div>
+
+        {/* Información tributaria / NIIF */}
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Información Tributaria (NIIF / DIAN)</h4>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Grupo NIIF</label>
+              <select className="input" value={form.niifGroup} onChange={e => set('niifGroup', e.target.value)}>
+                <option value="">Seleccionar...</option>
+                <option value="GRUPO_I">Grupo I — NIIF Plenas (grandes empresas)</option>
+                <option value="GRUPO_II">Grupo II — NIIF para PYMES</option>
+                <option value="GRUPO_III">Grupo III — Contabilidad simplificada</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Régimen tributario</label>
+              <select className="input" value={form.taxRegime} onChange={e => set('taxRegime', e.target.value)}>
+                <option value="">Seleccionar...</option>
+                {TAX_REGIMES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Código CIIU</label>
+              <input className="input" value={form.ciiuCode} onChange={e => set('ciiuCode', e.target.value)} placeholder="6110" />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Actividad económica</label>
+              <input className="input" value={form.ciiuDescription} onChange={e => set('ciiuDescription', e.target.value)} placeholder="Telecomunicaciones alámbricas" />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Responsabilidades DIAN</label>
+              <div className="flex flex-wrap gap-2">
+                {DIAN_RESPONSIBILITIES.map(r => (
+                  <button
+                    type="button"
+                    key={r}
+                    onClick={() => toggleDian(r)}
+                    className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                      dianResp.includes(r)
+                        ? 'bg-brand-500 text-white border-brand-500'
+                        : 'bg-white dark:bg-dark-200 text-gray-600 dark:text-gray-300 border-gray-300 dark:border-dark-400 hover:border-brand-500'
+                    }`}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

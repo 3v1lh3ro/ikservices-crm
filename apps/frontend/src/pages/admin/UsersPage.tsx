@@ -19,7 +19,7 @@ const ROLES = [
   'EJECUTIVO_SENIOR', 'EJECUTIVO_JUNIOR',
   'CLIENT',
 ];
-const AREAS = ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL'];
+const AREAS = ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL', 'MARKETING', 'OPERATIONS'];
 
 const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: 'Superusuario',
@@ -41,7 +41,17 @@ const AREA_LABELS: Record<string, string> = {
   LEGAL: 'Jurídico',
   COMMERCIAL: 'Comercial',
   TECHNICAL: 'Técnico',
+  MARKETING: 'Marketing',
+  OPERATIONS: 'Operaciones',
 };
+
+/** Gerente y Subgerente no tienen área específica — tienen acceso transversal */
+function getDisplayArea(role: string, area?: string | null): string {
+  if (role === 'SUPER_ADMIN') return 'Todas las áreas';
+  if (role === 'GERENTE') return 'Alta Dirección';
+  if (role === 'SUBGERENTE') return 'Dirección General';
+  return area ? (AREA_LABELS[area] ?? area) : '—';
+}
 
 const roleBadge: Record<string, string> = {
   SUPER_ADMIN: 'badge-red',
@@ -166,7 +176,9 @@ export default function UsersPage() {
           lastName: form.lastName,
           email: form.email,
           role: form.role,
-          area: form.area || undefined,
+          area: ['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE'].includes(form.role)
+            ? undefined
+            : (form.area || undefined),
         };
         const updated = await usersService.update(editingUser.id, payload, masterToken);
         setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
@@ -178,7 +190,9 @@ export default function UsersPage() {
           email: form.email,
           password: form.password,
           role: form.role,
-          area: form.area || undefined,
+          area: ['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE'].includes(form.role)
+            ? undefined
+            : (form.area || undefined),
         };
         const created = await usersService.create(payload);
         setUsers((prev) => [created, ...prev]);
@@ -348,7 +362,7 @@ export default function UsersPage() {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-gray-600 dark:text-gray-300">
-                    {u.area ? (AREA_LABELS[u.area] ?? u.area) : '—'}
+                    {getDisplayArea(u.role, u.area)}
                   </td>
                   <td className="px-6 py-4">
                     <button
@@ -488,16 +502,22 @@ export default function UsersPage() {
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Área
               </label>
-              <select
-                className="input"
-                value={form.area}
-                onChange={(e) => setForm({ ...form, area: e.target.value })}
-              >
-                <option value="">Sin área</option>
-                {AREAS.map((a) => (
-                  <option key={a} value={a}>{AREA_LABELS[a]}</option>
-                ))}
-              </select>
+              {['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE'].includes(form.role) ? (
+                <div className="input flex items-center bg-gray-50 dark:bg-dark-200 text-gray-600 dark:text-gray-300">
+                  {getDisplayArea(form.role, null)} · acceso transversal
+                </div>
+              ) : (
+                <select
+                  className="input"
+                  value={form.area}
+                  onChange={(e) => setForm({ ...form, area: e.target.value })}
+                >
+                  <option value="">Sin área</option>
+                  {AREAS.map((a) => (
+                    <option key={a} value={a}>{AREA_LABELS[a]}</option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">

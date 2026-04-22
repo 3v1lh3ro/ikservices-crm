@@ -15,7 +15,13 @@ export class ClientEntity {
   @Column()
   fullName: string;
 
-  @Column({ type: 'enum', enum: ['ISP_ACTIVE', 'ISP_IN_CREATION', 'CORPORATE', 'PROSPECT'] })
+  @Column({
+    type: 'enum',
+    enum: ['ISP', 'CLIENTE_ACTIVO', 'CLIENTE_EN_PROCESO', 'CLIENTE_POTENCIAL',
+           'CLIENTE_INACTIVO', 'CLIENTE_MOROSO', 'CLIENTE_CORPORATIVO', 'CLIENTE_ALIADO',
+           'CLIENTE_GUBERNAMENTAL', 'CLIENTE_INTERNACIONAL', 'PROSPECTO_FRIO',
+           'CLIENTE_SUSPENDIDO', 'CLIENTE_PERDIDO', 'REFERIDO'],
+  })
   clientType: string;
 
   @Column({ type: 'enum', enum: ['CC', 'CE', 'NIT', 'PASSPORT', 'OTHER'] })
@@ -24,8 +30,8 @@ export class ClientEntity {
   @Column()
   documentNumber: string;
 
-  @Column({ type: 'varchar', nullable: true })
-  legalRepresentative: string | null;
+  @Column()
+  legalRepresentative: string;
 
   @Column({ type: 'varchar', nullable: true })
   economicActivity: string | null;
@@ -62,7 +68,12 @@ export class ClientEntity {
   gpsCoordinates: string | null;
 
   // Origen y preferencias
-  @Column({ type: 'enum', enum: ['SOCIAL_MEDIA', 'WEBSITE', 'REFERRAL', 'COMMERCIAL_CALL', 'EVENT', 'ADVERTISING', 'OTHER'] })
+  @Column({
+    type: 'enum',
+    enum: ['REFERIDO', 'BASE_DATOS_DATIC', 'EVENTO', 'REDES_SOCIALES', 'PAGINA_WEB',
+           'WHATSAPP', 'LLAMADA_FRIA', 'EMAIL_MARKETING', 'ALIANZAS', 'PUBLICIDAD_PAGA',
+           'RECOMPRA', 'ONE_TO_ONE', 'VISITA_PRESENCIAL', 'OTRO'],
+  })
   origin: string;
 
   @Column({ type: 'enum', enum: ['WHATSAPP', 'CALL', 'EMAIL'] })
@@ -80,11 +91,11 @@ export class ClientEntity {
   trafficLight: string;
 
   // Datos empresariales
-  @Column({ type: 'varchar', nullable: true })
-  companyName: string | null;
+  @Column()
+  companyName: string;
 
-  @Column({ type: 'varchar', nullable: true })
-  nit: string | null;
+  @Column()
+  nit: string;
 
   @Column({ type: 'enum', enum: ['SAS', 'LTDA', 'NATURAL_PERSON', 'COOPERATIVE', 'SA', 'FOUNDATION', 'OTHER'], nullable: true })
   companyType: string | null;
@@ -106,6 +117,30 @@ export class ClientEntity {
 
   @Column({ type: 'varchar', nullable: true })
   companyWebsite: string | null;
+
+  // NIIF / DIAN / CIIU
+  @Column({
+    type: 'enum',
+    enum: ['GRUPO_I', 'GRUPO_II', 'GRUPO_III'],
+    nullable: true,
+  })
+  niifGroup: string | null;
+
+  @Column({
+    type: 'enum',
+    enum: ['COMUN', 'SIMPLIFICADO', 'ESPECIAL', 'GRAN_CONTRIBUYENTE', 'REGIMEN_SIMPLE', 'NO_RESPONSABLE_IVA'],
+    nullable: true,
+  })
+  taxRegime: string | null;
+
+  @Column({ type: 'text', array: true, default: '{}' })
+  dianResponsibilities: string[];
+
+  @Column({ type: 'varchar', nullable: true })
+  ciiuCode: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  ciiuDescription: string | null;
 
   @CreateDateColumn()
   createdAt: Date;

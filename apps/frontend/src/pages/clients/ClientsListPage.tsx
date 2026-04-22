@@ -9,8 +9,20 @@ const trafficLightColors: Record<string, string> = {
   GREEN: 'bg-green-500', YELLOW: 'bg-yellow-500', RED: 'bg-red-500', BLUE: 'bg-blue-500',
 };
 const clientTypeLabels: Record<string, string> = {
-  ISP_ACTIVE: 'ISP Activo', ISP_IN_CREATION: 'ISP en Creacion',
-  CORPORATE: 'Corporativo', PROSPECT: 'Prospecto',
+  ISP: 'ISP',
+  CLIENTE_ACTIVO: 'Activo',
+  CLIENTE_EN_PROCESO: 'En Proceso',
+  CLIENTE_POTENCIAL: 'Potencial',
+  CLIENTE_INACTIVO: 'Inactivo',
+  CLIENTE_MOROSO: 'Moroso',
+  CLIENTE_CORPORATIVO: 'Corporativo',
+  CLIENTE_ALIADO: 'Aliado',
+  CLIENTE_GUBERNAMENTAL: 'Gubernamental',
+  CLIENTE_INTERNACIONAL: 'Internacional',
+  PROSPECTO_FRIO: 'Prospecto Frío',
+  CLIENTE_SUSPENDIDO: 'Suspendido',
+  CLIENTE_PERDIDO: 'Perdido',
+  REFERIDO: 'Referido',
 };
 const classificationLabels: Record<string, { label: string; cls: string }> = {
   ACTIVE: { label: 'Activo', cls: 'badge-green' },
@@ -84,10 +96,9 @@ export default function ClientsListPage() {
           onChange={e => setFilterType(e.target.value)}
         >
           <option value="">Todos los tipos</option>
-          <option value="ISP_ACTIVE">ISP Activo</option>
-          <option value="ISP_IN_CREATION">ISP en Creacion</option>
-          <option value="CORPORATE">Corporativo</option>
-          <option value="PROSPECT">Prospecto</option>
+          {Object.entries(clientTypeLabels).map(([v, l]) => (
+            <option key={v} value={v}>{l}</option>
+          ))}
         </select>
       </div>
 

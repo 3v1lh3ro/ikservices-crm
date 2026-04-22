@@ -18,15 +18,29 @@ const trafficLightColors: Record<string, string> = {
   GREEN: 'bg-green-500', YELLOW: 'bg-yellow-500', RED: 'bg-red-500', BLUE: 'bg-blue-500',
 };
 const clientTypeLabels: Record<string, string> = {
-  ISP_ACTIVE: 'ISP Activo', ISP_IN_CREATION: 'ISP en Creacion',
-  CORPORATE: 'Corporativo', PROSPECT: 'Prospecto',
+  ISP: 'ISP',
+  CLIENTE_ACTIVO: 'Cliente Activo',
+  CLIENTE_EN_PROCESO: 'Cliente en Proceso',
+  CLIENTE_POTENCIAL: 'Cliente Potencial',
+  CLIENTE_INACTIVO: 'Cliente Inactivo',
+  CLIENTE_MOROSO: 'Cliente Moroso',
+  CLIENTE_CORPORATIVO: 'Corporativo',
+  CLIENTE_ALIADO: 'Aliado Estratégico',
+  CLIENTE_GUBERNAMENTAL: 'Gubernamental',
+  CLIENTE_INTERNACIONAL: 'Internacional',
+  PROSPECTO_FRIO: 'Prospecto Frío',
+  CLIENTE_SUSPENDIDO: 'Suspendido',
+  CLIENTE_PERDIDO: 'Perdido',
+  REFERIDO: 'Referido',
 };
 const processStatusLabels: Record<string, { label: string; cls: string }> = {
-  ACTIVE: { label: 'Activo', cls: 'badge-green' },
-  IN_PROGRESS: { label: 'En Proceso', cls: 'badge-blue' },
-  WAITING_CLIENT: { label: 'Esperando', cls: 'badge-yellow' },
-  OVERDUE: { label: 'Vencido', cls: 'badge-red' },
+  DIAGNOSTIC: { label: 'Diagnóstico', cls: 'badge-blue' },
+  PROPOSAL_SENT: { label: 'Propuesta enviada', cls: 'badge-yellow' },
+  APPROVED: { label: 'Aprobado', cls: 'badge-green' },
+  REJECTED: { label: 'Rechazado', cls: 'badge-red' },
+  IN_EXECUTION: { label: 'En ejecución', cls: 'badge-blue' },
   COMPLETED: { label: 'Finalizado', cls: 'badge-green' },
+  SUSPENDED: { label: 'Suspendido', cls: 'badge-yellow' },
 };
 const activityStatusLabels: Record<string, { label: string; cls: string }> = {
   PENDING: { label: 'Pendiente', cls: 'badge-yellow' },
@@ -45,7 +59,8 @@ const docStatusLabels: Record<string, { label: string; cls: string }> = {
 };
 const areaLabels: Record<string, string> = {
   MINTIC: 'MinTIC', ACCOUNTING: 'Contable',
-  LEGAL: 'Juridico', COMMERCIAL: 'Comercial', TECHNICAL: 'Tecnico',
+  LEGAL: 'Jurídico', COMMERCIAL: 'Comercial', TECHNICAL: 'Técnico',
+  MARKETING: 'Marketing', OPERATIONS: 'Operaciones',
 };
 const TABS = ['Informacion', 'Procesos', 'Actividades', 'Documentos'] as const;
 type Tab = typeof TABS[number];

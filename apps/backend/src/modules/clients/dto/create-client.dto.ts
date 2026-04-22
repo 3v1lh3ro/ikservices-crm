@@ -1,13 +1,26 @@
-import { IsString, IsEmail, IsEnum, IsOptional, IsDateString } from 'class-validator';
+import { IsString, IsEmail, IsEnum, IsOptional, IsDateString, IsArray } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+const CLIENT_TYPES = [
+  'ISP', 'CLIENTE_ACTIVO', 'CLIENTE_EN_PROCESO', 'CLIENTE_POTENCIAL',
+  'CLIENTE_INACTIVO', 'CLIENTE_MOROSO', 'CLIENTE_CORPORATIVO', 'CLIENTE_ALIADO',
+  'CLIENTE_GUBERNAMENTAL', 'CLIENTE_INTERNACIONAL', 'PROSPECTO_FRIO',
+  'CLIENTE_SUSPENDIDO', 'CLIENTE_PERDIDO', 'REFERIDO',
+];
+
+const CLIENT_ORIGINS = [
+  'REFERIDO', 'BASE_DATOS_DATIC', 'EVENTO', 'REDES_SOCIALES', 'PAGINA_WEB',
+  'WHATSAPP', 'LLAMADA_FRIA', 'EMAIL_MARKETING', 'ALIANZAS', 'PUBLICIDAD_PAGA',
+  'RECOMPRA', 'ONE_TO_ONE', 'VISITA_PRESENCIAL', 'OTRO',
+];
 
 export class CreateClientDto {
   @ApiProperty({ example: 'Redes del Sur S.A.S.' })
   @IsString()
   fullName: string;
 
-  @ApiProperty({ enum: ['ISP_ACTIVE', 'ISP_IN_CREATION', 'CORPORATE', 'PROSPECT'] })
-  @IsEnum(['ISP_ACTIVE', 'ISP_IN_CREATION', 'CORPORATE', 'PROSPECT'])
+  @ApiProperty({ enum: CLIENT_TYPES })
+  @IsEnum(CLIENT_TYPES)
   clientType: string;
 
   @ApiProperty({ enum: ['CC', 'CE', 'NIT', 'PASSPORT', 'OTHER'] })
@@ -18,10 +31,9 @@ export class CreateClientDto {
   @IsString()
   documentNumber: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty({ example: 'Juan Pérez' })
   @IsString()
-  legalRepresentative?: string;
+  legalRepresentative: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -73,8 +85,8 @@ export class CreateClientDto {
   @IsString()
   gpsCoordinates?: string;
 
-  @ApiProperty({ enum: ['SOCIAL_MEDIA', 'WEBSITE', 'REFERRAL', 'COMMERCIAL_CALL', 'EVENT', 'ADVERTISING', 'OTHER'] })
-  @IsEnum(['SOCIAL_MEDIA', 'WEBSITE', 'REFERRAL', 'COMMERCIAL_CALL', 'EVENT', 'ADVERTISING', 'OTHER'])
+  @ApiProperty({ enum: CLIENT_ORIGINS })
+  @IsEnum(CLIENT_ORIGINS)
   origin: string;
 
   @ApiProperty({ enum: ['WHATSAPP', 'CALL', 'EMAIL'] })
@@ -91,15 +103,13 @@ export class CreateClientDto {
   @IsEnum(['GREEN', 'YELLOW', 'RED', 'BLUE'])
   trafficLight?: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty({ example: 'Redes del Sur S.A.S.' })
   @IsString()
-  companyName?: string;
+  companyName: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty({ example: '900123456-7' })
   @IsString()
-  nit?: string;
+  nit: string;
 
   @ApiPropertyOptional({ enum: ['SAS', 'LTDA', 'NATURAL_PERSON', 'COOPERATIVE', 'SA', 'FOUNDATION', 'OTHER'] })
   @IsOptional()
@@ -130,4 +140,31 @@ export class CreateClientDto {
   @ApiProperty({ example: 'https://empresa.com' })
   @IsString()
   companyWebsite: string;
+
+  // NIIF / DIAN / CIIU
+  @ApiPropertyOptional({ enum: ['GRUPO_I', 'GRUPO_II', 'GRUPO_III'] })
+  @IsOptional()
+  @IsEnum(['GRUPO_I', 'GRUPO_II', 'GRUPO_III'])
+  niifGroup?: string;
+
+  @ApiPropertyOptional({ enum: ['COMUN', 'SIMPLIFICADO', 'ESPECIAL', 'GRAN_CONTRIBUYENTE', 'REGIMEN_SIMPLE', 'NO_RESPONSABLE_IVA'] })
+  @IsOptional()
+  @IsEnum(['COMUN', 'SIMPLIFICADO', 'ESPECIAL', 'GRAN_CONTRIBUYENTE', 'REGIMEN_SIMPLE', 'NO_RESPONSABLE_IVA'])
+  taxRegime?: string;
+
+  @ApiPropertyOptional({ type: [String], example: ['IVA', 'Retefuente'] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  dianResponsibilities?: string[];
+
+  @ApiPropertyOptional({ example: '6110' })
+  @IsOptional()
+  @IsString()
+  ciiuCode?: string;
+
+  @ApiPropertyOptional({ example: 'Actividades de telecomunicaciones alámbricas' })
+  @IsOptional()
+  @IsString()
+  ciiuDescription?: string;
 }

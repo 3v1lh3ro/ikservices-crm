@@ -32,7 +32,11 @@ export class UserEntity {
   })
   role: string;
 
-  @Column({ type: 'enum', enum: ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL'], nullable: true })
+  @Column({
+    type: 'enum',
+    enum: ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL', 'MARKETING', 'OPERATIONS'],
+    nullable: true,
+  })
   area: string | null;
 
   @Column({ default: true })

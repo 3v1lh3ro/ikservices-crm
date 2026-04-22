@@ -1,9 +1,19 @@
 // === Tipos de cliente ===
 export enum ClientType {
-  ISP_ACTIVE = 'ISP_ACTIVE',
-  ISP_IN_CREATION = 'ISP_IN_CREATION',
-  CORPORATE = 'CORPORATE',
-  PROSPECT = 'PROSPECT',
+  ISP = 'ISP',                                   // Proveedor de Internet
+  CLIENTE_ACTIVO = 'CLIENTE_ACTIVO',             // Con contrato vigente
+  CLIENTE_EN_PROCESO = 'CLIENTE_EN_PROCESO',     // Inicio de proceso administrativo/técnico
+  CLIENTE_POTENCIAL = 'CLIENTE_POTENCIAL',       // Prospecto calificado
+  CLIENTE_INACTIVO = 'CLIENTE_INACTIVO',         // Sin actividad 6+ meses
+  CLIENTE_MOROSO = 'CLIENTE_MOROSO',             // Obligaciones de pago vencidas
+  CLIENTE_CORPORATIVO = 'CLIENTE_CORPORATIVO',   // Empresa / grupo empresarial
+  CLIENTE_ALIADO = 'CLIENTE_ALIADO',             // Socio comercial estratégico
+  CLIENTE_GUBERNAMENTAL = 'CLIENTE_GUBERNAMENTAL', // Entidad pública
+  CLIENTE_INTERNACIONAL = 'CLIENTE_INTERNACIONAL', // Fuera de Colombia
+  PROSPECTO_FRIO = 'PROSPECTO_FRIO',             // Contacto sin interés confirmado
+  CLIENTE_SUSPENDIDO = 'CLIENTE_SUSPENDIDO',     // Contrato pausado
+  CLIENTE_PERDIDO = 'CLIENTE_PERDIDO',           // Canceló / no renovó
+  REFERIDO = 'REFERIDO',                         // Llegó por recomendación
 }
 
 export enum ClientClassification {
@@ -25,13 +35,20 @@ export enum TrafficLight {
 
 // === Origen del cliente ===
 export enum ClientOrigin {
-  SOCIAL_MEDIA = 'SOCIAL_MEDIA',
-  WEBSITE = 'WEBSITE',
-  REFERRAL = 'REFERRAL',
-  COMMERCIAL_CALL = 'COMMERCIAL_CALL',
-  EVENT = 'EVENT',
-  ADVERTISING = 'ADVERTISING',
-  OTHER = 'OTHER',
+  REFERIDO = 'REFERIDO',
+  BASE_DATOS_DATIC = 'BASE_DATOS_DATIC',
+  EVENTO = 'EVENTO',
+  REDES_SOCIALES = 'REDES_SOCIALES',
+  PAGINA_WEB = 'PAGINA_WEB',
+  WHATSAPP = 'WHATSAPP',
+  LLAMADA_FRIA = 'LLAMADA_FRIA',
+  EMAIL_MARKETING = 'EMAIL_MARKETING',
+  ALIANZAS = 'ALIANZAS',
+  PUBLICIDAD_PAGA = 'PUBLICIDAD_PAGA',
+  RECOMPRA = 'RECOMPRA',
+  ONE_TO_ONE = 'ONE_TO_ONE',
+  VISITA_PRESENCIAL = 'VISITA_PRESENCIAL',
+  OTRO = 'OTRO',
 }
 
 // === Preferencia de comunicacion ===
@@ -68,15 +85,36 @@ export enum Area {
   LEGAL = 'LEGAL',
   COMMERCIAL = 'COMMERCIAL',
   TECHNICAL = 'TECHNICAL',
+  MARKETING = 'MARKETING',
+  OPERATIONS = 'OPERATIONS',
 }
 
-// === Estados de proceso ===
+// === Grupo NIIF (Normas Internacionales de Información Financiera) ===
+export enum NiifGroup {
+  GRUPO_I = 'GRUPO_I',     // NIIF Plenas - grandes empresas
+  GRUPO_II = 'GRUPO_II',   // NIIF para PYMES
+  GRUPO_III = 'GRUPO_III', // Contabilidad simplificada
+}
+
+// === Régimen tributario ===
+export enum TaxRegime {
+  COMUN = 'COMUN',
+  SIMPLIFICADO = 'SIMPLIFICADO',
+  ESPECIAL = 'ESPECIAL',
+  GRAN_CONTRIBUYENTE = 'GRAN_CONTRIBUYENTE',
+  REGIMEN_SIMPLE = 'REGIMEN_SIMPLE',
+  NO_RESPONSABLE_IVA = 'NO_RESPONSABLE_IVA',
+}
+
+// === Estados de proceso (según doc) ===
 export enum ProcessStatus {
-  ACTIVE = 'ACTIVE',
-  IN_PROGRESS = 'IN_PROGRESS',
-  WAITING_CLIENT = 'WAITING_CLIENT',
-  OVERDUE = 'OVERDUE',
-  COMPLETED = 'COMPLETED',
+  DIAGNOSTIC = 'DIAGNOSTIC',       // Diagnóstico inicial
+  PROPOSAL_SENT = 'PROPOSAL_SENT', // Propuesta enviada
+  APPROVED = 'APPROVED',           // Aprobado
+  REJECTED = 'REJECTED',           // Rechazado
+  IN_EXECUTION = 'IN_EXECUTION',   // En ejecución
+  COMPLETED = 'COMPLETED',         // Finalizado
+  SUSPENDED = 'SUSPENDED',         // Suspendido
 }
 
 // === Prioridad ===
@@ -113,6 +151,9 @@ export enum MinticProcessType {
   CUN_IMPLEMENTATION = 'CUN_IMPLEMENTATION',
   COVERAGE_MAP = 'COVERAGE_MAP',
   REGULATORY_WEBSITE = 'REGULATORY_WEBSITE',
+  ISP_LICENSE_REQUEST = 'ISP_LICENSE_REQUEST',   // Solicitud habilitación ISP
+  LICENSE_UPDATE = 'LICENSE_UPDATE',              // Actualización de licencia
+  INDICATORS_REPORT = 'INDICATORS_REPORT',        // Reporte de indicadores
 }
 
 // === Tipos de proceso contable ===
@@ -127,6 +168,11 @@ export enum AccountingProcessType {
   FINANCIAL_STATEMENTS = 'FINANCIAL_STATEMENTS',
   RECONCILIATIONS = 'RECONCILIATIONS',
   ACCOUNTING_AUDIT = 'ACCOUNTING_AUDIT',
+  COMPANY_CONSTITUTION = 'COMPANY_CONSTITUTION',         // Constitución de empresa
+  COMPANY_LIQUIDATION_ACC = 'COMPANY_LIQUIDATION_ACC',   // Liquidación de empresa
+  MONTHLY_ACCOUNTING = 'MONTHLY_ACCOUNTING',             // Outsourcing contable mensual
+  PAYROLL_PREPARATION = 'PAYROLL_PREPARATION',           // Elaboración de nómina
+  TAX_ADVISORY = 'TAX_ADVISORY',                         // Asesoría tributaria puntual
 }
 
 // === Tipos de proceso juridico ===
@@ -137,6 +183,11 @@ export enum LegalProcessType {
   REQUIREMENT_SUPPORT = 'REQUIREMENT_SUPPORT',
   PQRS = 'PQRS',
   COMPANY_LIQUIDATION = 'COMPANY_LIQUIDATION',
+  TUTELA = 'TUTELA',
+  RIGHT_OF_PETITION = 'RIGHT_OF_PETITION',              // Derecho de petición
+  CORPORATE_CONSTITUTION = 'CORPORATE_CONSTITUTION',    // SAS / LTDA / SA
+  LEASE_CONTRACT_REVIEW = 'LEASE_CONTRACT_REVIEW',      // Revisión contratos arrendamiento
+  INTELLECTUAL_PROPERTY = 'INTELLECTUAL_PROPERTY',      // Propiedad intelectual y marcas
 }
 
 // === Tipos de proceso comercial ===
@@ -146,6 +197,19 @@ export enum CommercialProcessType {
   NEGOTIATION = 'NEGOTIATION',
   COMMERCIAL_CLOSE = 'COMMERCIAL_CLOSE',
   SERVICE_ACTIVATION = 'SERVICE_ACTIVATION',
+  INTERNET_CAPACITY_SALE = 'INTERNET_CAPACITY_SALE',   // Venta de capacidad de internet
+  ALLIANCES = 'ALLIANCES',                             // Alianzas
+  LEAD_TRACKING = 'LEAD_TRACKING',                     // Seguimiento de lead
+  CONTRACT_RENEWAL = 'CONTRACT_RENEWAL',               // Renovación de contrato
+}
+
+// === Tipos de proceso técnico ===
+export enum TechnicalProcessType {
+  SOFTWARE_IMPLEMENTATION = 'SOFTWARE_IMPLEMENTATION',
+  REMOTE_SUPPORT = 'REMOTE_SUPPORT',
+  SYSTEMS_AUDIT = 'SYSTEMS_AUDIT',
+  DATA_MIGRATION = 'DATA_MIGRATION',
+  INFRASTRUCTURE_CONFIG = 'INFRASTRUCTURE_CONFIG',
 }
 
 // === Roles ===

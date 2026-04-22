@@ -12,6 +12,8 @@ import {
   ActivityStatus,
   UserRole,
   DocumentStatus,
+  NiifGroup,
+  TaxRegime,
 } from './enums';
 
 // === Base ===
@@ -27,7 +29,7 @@ export interface Client extends BaseEntity {
   clientType: ClientType;
   documentIdType: DocumentIdType;
   documentNumber: string;
-  legalRepresentative?: string;
+  legalRepresentative: string;
   economicActivity?: string;
   constitutionDate?: string;
 
@@ -51,8 +53,8 @@ export interface Client extends BaseEntity {
   trafficLight: TrafficLight;
 
   // Datos empresariales
-  companyName?: string;
-  nit?: string;
+  companyName: string;
+  nit: string;
   companyType?: CompanyType;
   companyPhone: string;
   corporateEmail: string;
@@ -60,6 +62,13 @@ export interface Client extends BaseEntity {
   companyCity: string;
   companyDepartment?: string;
   companyWebsite: string;
+
+  // NIIF / DIAN / CIIU
+  niifGroup?: NiifGroup;
+  taxRegime?: TaxRegime;
+  dianResponsibilities?: string[];
+  ciiuCode?: string;
+  ciiuDescription?: string;
 }
 
 // === Modulo 2 y 3: Procesos ===
@@ -74,6 +83,13 @@ export interface Process extends BaseEntity {
   priority: Priority;
   status: ProcessStatus;
   stages: ProcessStage[];
+  // Campos de negocio
+  negotiationValue?: string;
+  paymentReceiptFile?: string;
+  initialDiagnosis?: string;
+  approvedById?: string;
+  elaboratedById?: string;
+  observations?: string;
 }
 
 export interface ProcessStage {
