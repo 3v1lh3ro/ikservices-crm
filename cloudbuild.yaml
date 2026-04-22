@@ -1,0 +1,97 @@
+substitutions:
+  _REGION: us-central1
+  _REPO: ikservices-crm
+  _BACKEND_SERVICE: ikservices-backend
+  _FRONTEND_SERVICE: ikservices-frontend
+  _VITE_API_URL: https://ikservices-backend-319597348918.us-central1.run.app/api
+  _FRONTEND_URL: https://ikservices-frontend-319597348918.us-central1.run.app
+
+options:
+  logging: LEGACY
+
+steps:
+  # ── Backend: build ─────────────────────────────────────────────────────────
+  - name: gcr.io/cloud-builders/docker
+    id: build-backend
+    args:
+      - build
+      - -f
+      - apps/backend/Dockerfile.prod
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/backend:$BUILD_ID
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/backend:latest
+      - .
+
+  # ── Frontend: build ────────────────────────────────────────────────────────
+  - name: gcr.io/cloud-builders/docker
+    id: build-frontend
+    args:
+      - build
+      - -f
+      - apps/frontend/Dockerfile.prod
+      - --build-arg
+      - VITE_API_URL=${_VITE_API_URL}
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/frontend:$BUILD_ID
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/frontend:latest
+      - .
+
+  # ── Push ambas imágenes ────────────────────────────────────────────────────
+  - name: gcr.io/cloud-builders/docker
+    id: push-backend
+    waitFor: [build-backend]
+    args:
+      - push
+      - --all-tags
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/backend
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-frontend
+    waitFor: [build-frontend]
+    args:
+      - push
+      - --all-tags
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/frontend
+
+  # ── Deploy backend a Cloud Run ─────────────────────────────────────────────
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy-backend
+    waitFor: [push-backend]
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_BACKEND_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/backend:$BUILD_ID
+      - --region=${_REGION}
+      - --platform=managed
+      - --allow-unauthenticated
+      - --min-instances=0
+      - --max-instances=2
+      - --memory=256Mi
+      - --cpu=1
+      - --port=3000
+      - --add-cloudsql-instances=$PROJECT_ID:${_REGION}:ikservices-db
+      - --set-env-vars=NODE_ENV=production,DB_DATABASE=ikservices_crm,DB_USERNAME=ikservices,INSTANCE_UNIX_SOCKET=/cloudsql/$PROJECT_ID:${_REGION}:ikservices-db,CORS_ORIGIN=${_FRONTEND_URL}
+      - --set-secrets=DB_PASSWORD=ikservices-db-password:latest,JWT_SECRET=ikservices-jwt-secret:latest
+
+  # ── Deploy frontend a Cloud Run ────────────────────────────────────────────
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy-frontend
+    waitFor: [push-frontend]
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_FRONTEND_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/frontend:$BUILD_ID
+      - --region=${_REGION}
+      - --platform=managed
+      - --allow-unauthenticated
+      - --min-instances=0
+      - --max-instances=2
+      - --memory=128Mi
+      - --cpu=1
+      - --port=8080

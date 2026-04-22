@@ -1,0 +1,24 @@
+{
+  "name": "IK Services – Especialistas en ISP",
+  "short_name": "IK Services",
+  "description": "Consultoría integral para proveedores de internet (ISP) en Colombia.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#010405",
+  "theme_color": "#c89833",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

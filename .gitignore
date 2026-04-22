@@ -1,0 +1,22 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+*.log
+npm-debug.log*
+.DS_Store
+coverage/
+.idea/
+.vscode/
+*.tsbuildinfo
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Uploads de desarrollo
+apps/backend/uploads/
+
+# Cloud SQL proxy binary local
+scripts/cloud-sql-proxy.exe

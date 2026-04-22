@@ -1,0 +1,90 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { useAuth } from './context/AuthContext';
+import AdminLayout from './components/layout/AdminLayout';
+import LoginPage from './pages/auth/LoginPage';
+import DashboardPage from './pages/dashboard/DashboardPage';
+import ClientsListPage from './pages/clients/ClientsListPage';
+import ClientDetailPage from './pages/clients/ClientDetailPage';
+import ProcessesListPage from './pages/processes/ProcessesListPage';
+import ActivitiesListPage from './pages/activities/ActivitiesListPage';
+import DocumentsListPage from './pages/documents/DocumentsListPage';
+import UsersPage from './pages/admin/UsersPage';
+import AuditLogsPage from './pages/admin/AuditLogsPage';
+import RolePermissionsPage from './pages/admin/RolePermissionsPage';
+import MasterPasswordPage from './pages/admin/MasterPasswordPage';
+
+function PrivateRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="flex h-screen items-center justify-center">Cargando...</div>;
+  return user ? <>{children}</> : <Navigate to="/login" />;
+}
+
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="flex h-screen items-center justify-center">Cargando...</div>;
+  if (!user) return <Navigate to="/login" />;
+  if (!['SUPER_ADMIN', 'GERENTE'].includes(user.role)) return <Navigate to="/dashboard" />;
+  return <>{children}</>;
+}
+
+export default function App() {
+  return (
+    <>
+      <Toaster position="top-right" />
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/*"
+          element={
+            <PrivateRoute>
+              <AdminLayout>
+                <Routes>
+                  <Route path="/" element={<Navigate to="/dashboard" />} />
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/clients" element={<ClientsListPage />} />
+                  <Route path="/clients/:id" element={<ClientDetailPage />} />
+                  <Route path="/processes" element={<ProcessesListPage />} />
+                  <Route path="/activities" element={<ActivitiesListPage />} />
+                  <Route path="/documents" element={<DocumentsListPage />} />
+                  <Route
+                    path="/admin/users"
+                    element={
+                      <AdminRoute>
+                        <UsersPage />
+                      </AdminRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/audit-logs"
+                    element={
+                      <AdminRoute>
+                        <AuditLogsPage />
+                      </AdminRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/permissions"
+                    element={
+                      <AdminRoute>
+                        <RolePermissionsPage />
+                      </AdminRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/master-password"
+                    element={
+                      <AdminRoute>
+                        <MasterPasswordPage />
+                      </AdminRoute>
+                    }
+                  />
+                </Routes>
+              </AdminLayout>
+            </PrivateRoute>
+          }
+        />
+      </Routes>
+    </>
+  );
+}

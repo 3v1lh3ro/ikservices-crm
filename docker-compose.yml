@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ikservices-db
+    environment:
+      POSTGRES_USER: ikservices
+      POSTGRES_PASSWORD: ikservices_dev
+      POSTGRES_DB: ikservices_crm
+    ports:
+      - '5435:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ikservices -d ikservices_crm']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ikservices-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@ikservices.com.co
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - '5050:80'
+    depends_on:
+      - postgres
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: ikservices-backend
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ikservices
+      DB_PASSWORD: ikservices_dev
+      DB_DATABASE: ikservices_crm
+      BACKEND_PORT: 3000
+      JWT_SECRET: dev-jwt-secret-ikservices-2024
+      NODE_ENV: development
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./apps/backend/src:/app/src
+      - /app/node_modules
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    container_name: ikservices-frontend
+    environment:
+      VITE_API_URL: http://localhost:3000/api
+    ports:
+      - '5173:5173'
+    depends_on:
+      - backend
+    volumes:
+      - ./apps/frontend/src:/app/src
+      - /app/node_modules
+
+volumes:
+  postgres_data:
