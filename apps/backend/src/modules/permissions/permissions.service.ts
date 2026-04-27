@@ -28,6 +28,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: FULL,
     auditoria: { ver: true },
     permisos: { ver: true, editar: true },
+    reportes_crc: FULL,
   },
   SUBGERENTE: {
     dashboard: { ver: true },
@@ -39,6 +40,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: { ver: true, crear: false, editar: false, eliminar: false },
     auditoria: { ver: true },
     permisos: { ver: false, editar: false },
+    reportes_crc: WRITE,
   },
   COORDINADORA_MINTIC: {
     dashboard: { ver: true },
@@ -50,6 +52,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: NO,
     auditoria: { ver: false },
     permisos: { ver: false, editar: false },
+    reportes_crc: FULL,
   },
   AUXILIAR_MINTIC: {
     dashboard: { ver: true },
@@ -61,6 +64,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: NO,
     auditoria: { ver: false },
     permisos: { ver: false, editar: false },
+    reportes_crc: WRITE,
   },
   AUXILIAR_CONTABLE: {
     dashboard: { ver: true },
@@ -72,6 +76,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: NO,
     auditoria: { ver: false },
     permisos: { ver: false, editar: false },
+    reportes_crc: NO,
   },
   CONTADORA_JUNIOR: {
     dashboard: { ver: true },
@@ -83,6 +88,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: NO,
     auditoria: { ver: false },
     permisos: { ver: false, editar: false },
+    reportes_crc: NO,
   },
   CONTADORA_SENIOR: {
     dashboard: { ver: true },
@@ -94,6 +100,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: NO,
     auditoria: { ver: true },
     permisos: { ver: false, editar: false },
+    reportes_crc: READ_ONLY,
   },
   EJECUTIVO_SENIOR: {
     dashboard: { ver: true },
@@ -105,6 +112,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: NO,
     auditoria: { ver: false },
     permisos: { ver: false, editar: false },
+    reportes_crc: WRITE,
   },
   EJECUTIVO_JUNIOR: {
     dashboard: { ver: true },
@@ -116,6 +124,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: NO,
     auditoria: { ver: false },
     permisos: { ver: false, editar: false },
+    reportes_crc: READ_ONLY,
   },
   CLIENT: {
     dashboard: { ver: true },
@@ -127,6 +136,7 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     usuarios: NO,
     auditoria: { ver: false },
     permisos: { ver: false, editar: false },
+    reportes_crc: READ_ONLY,
   },
 };
 

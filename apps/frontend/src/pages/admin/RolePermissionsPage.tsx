@@ -29,6 +29,7 @@ const MODULES = [
   { key: 'actividades', label: 'Actividades', actions: ['ver', 'crear', 'editar', 'eliminar'] },
   { key: 'documentos', label: 'Documentos', actions: ['ver', 'crear', 'editar', 'eliminar'] },
   { key: 'finanzas', label: 'Finanzas', actions: ['ver', 'crear', 'editar', 'eliminar'] },
+  { key: 'reportes_crc', label: 'Reportes CRC', actions: ['ver', 'crear', 'editar', 'eliminar'] },
   { key: 'usuarios', label: 'Usuarios', actions: ['ver', 'crear', 'editar', 'eliminar'] },
   { key: 'auditoria', label: 'Auditoría', actions: ['ver'] },
   { key: 'permisos', label: 'Permisos', actions: ['ver', 'editar'] },
