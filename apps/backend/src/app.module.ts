@@ -13,6 +13,8 @@ import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { PaymentsModule } from './modules/payments/payments.module';
+import { CrcReportsModule } from './modules/crc-reports/crc-reports.module';
+import { ParametersModule } from './modules/parameters/parameters.module';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 
 @Module({
@@ -51,6 +53,8 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     PermissionsModule,
     SettingsModule,
     PaymentsModule,
+    CrcReportsModule,
+    ParametersModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },

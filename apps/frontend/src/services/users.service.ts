@@ -7,6 +7,7 @@ export interface UserDto {
   email: string;
   role: string;
   area?: string;
+  avatar?: string | null;
   isActive: boolean;
   createdAt: string;
 }
@@ -59,7 +60,22 @@ export const usersService = {
     return data;
   },
 
-  async remove(id: string, masterToken: string): Promise<void> {
-    await api.delete(`/users/${id}`, { headers: { 'X-Master-Token': masterToken } });
+  async remove(id: string, masterToken?: string): Promise<void> {
+    const headers = masterToken ? { 'X-Master-Token': masterToken } : undefined;
+    await api.delete(`/users/${id}`, { headers });
+  },
+
+  async uploadAvatar(id: string, file: File): Promise<UserDto> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await api.post(`/users/${id}/avatar`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data;
+  },
+
+  async removeAvatar(id: string): Promise<UserDto> {
+    const { data } = await api.delete(`/users/${id}/avatar`);
+    return data;
   },
 };

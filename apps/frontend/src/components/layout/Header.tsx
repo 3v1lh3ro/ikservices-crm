@@ -84,8 +84,12 @@ export default function Header({
 
           {/* User info */}
           <div className="hidden md:flex items-center gap-3 border-l border-gray-200 dark:border-dark-300 pl-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-white text-sm font-medium">
-              {user?.firstName?.[0]}{user?.lastName?.[0]}
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-brand-500 text-white text-sm font-medium">
+              {user?.avatar ? (
+                <img src={user.avatar} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <>{user?.firstName?.[0]}{user?.lastName?.[0]}</>
+              )}
             </div>
             <div className="text-right">
               <p className="text-sm font-medium text-gray-900 dark:text-white">

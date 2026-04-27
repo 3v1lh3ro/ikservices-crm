@@ -24,19 +24,10 @@ export class UserEntity {
   @Column()
   password: string;
 
-  @Column({
-    type: 'enum',
-    enum: ['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE', 'COORDINADORA_MINTIC', 'AUXILIAR_MINTIC',
-           'AUXILIAR_CONTABLE', 'CONTADORA_JUNIOR', 'CONTADORA_SENIOR',
-           'EJECUTIVO_SENIOR', 'EJECUTIVO_JUNIOR', 'CLIENT'],
-  })
+  @Column({ type: 'varchar', length: 40 })
   role: string;
 
-  @Column({
-    type: 'enum',
-    enum: ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL', 'MARKETING', 'OPERATIONS'],
-    nullable: true,
-  })
+  @Column({ type: 'varchar', length: 40, nullable: true })
   area: string | null;
 
   @Column({ default: true })

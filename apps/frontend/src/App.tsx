@@ -10,10 +10,13 @@ import ProcessesListPage from './pages/processes/ProcessesListPage';
 import ActivitiesListPage from './pages/activities/ActivitiesListPage';
 import DocumentsListPage from './pages/documents/DocumentsListPage';
 import FinancesPage from './pages/finances/FinancesPage';
+import CrcReportsListPage from './pages/crc-reports/CrcReportsListPage';
+import CrcReportFormPage from './pages/crc-reports/CrcReportFormPage';
 import UsersPage from './pages/admin/UsersPage';
 import AuditLogsPage from './pages/admin/AuditLogsPage';
 import RolePermissionsPage from './pages/admin/RolePermissionsPage';
 import MasterPasswordPage from './pages/admin/MasterPasswordPage';
+import ParametersPage from './pages/admin/ParametersPage';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -49,6 +52,9 @@ export default function App() {
                   <Route path="/activities" element={<ActivitiesListPage />} />
                   <Route path="/documents" element={<DocumentsListPage />} />
                   <Route path="/finances" element={<FinancesPage />} />
+                  <Route path="/crc-reports" element={<CrcReportsListPage />} />
+                  <Route path="/crc-reports/new" element={<CrcReportFormPage />} />
+                  <Route path="/crc-reports/:id" element={<CrcReportFormPage />} />
                   <Route
                     path="/admin/users"
                     element={
@@ -78,6 +84,14 @@ export default function App() {
                     element={
                       <AdminRoute>
                         <MasterPasswordPage />
+                      </AdminRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/parameters"
+                    element={
+                      <AdminRoute>
+                        <ParametersPage />
                       </AdminRoute>
                     }
                   />

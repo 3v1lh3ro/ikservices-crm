@@ -60,4 +60,10 @@ export class UsersService {
     const hashed = await bcrypt.hash(newPassword, 10);
     await this.usersRepository.update(id, { password: hashed });
   }
+
+  async setAvatar(id: string, avatarPath: string | null): Promise<UserEntity> {
+    await this.findById(id);
+    await this.usersRepository.update(id, { avatar: avatarPath });
+    return this.findById(id);
+  }
 }

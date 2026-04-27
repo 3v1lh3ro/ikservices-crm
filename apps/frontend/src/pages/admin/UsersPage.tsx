@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import {
   HiOutlinePlus,
@@ -6,67 +6,24 @@ import {
   HiOutlineTrash,
   HiOutlineLockClosed,
   HiOutlineSearch,
+  HiOutlineCamera,
+  HiOutlineX,
 } from 'react-icons/hi';
 import Modal from '../../components/common/Modal';
 import { usersService, UserDto, CreateUserPayload, UpdateUserPayload } from '../../services/users.service';
+import { parametersService, RoleParam, AreaParam } from '../../services/parameters.service';
 import { useAuth } from '../../context/AuthContext';
 import { useMasterPassword } from '../../context/MasterPasswordContext';
 import { usePermissions } from '../../context/PermissionsContext';
 
-const ROLES = [
-  'SUPER_ADMIN', 'GERENTE', 'SUBGERENTE',
-  'COORDINADORA_MINTIC', 'AUXILIAR_MINTIC',
-  'AUXILIAR_CONTABLE', 'CONTADORA_JUNIOR', 'CONTADORA_SENIOR',
-  'EJECUTIVO_SENIOR', 'EJECUTIVO_JUNIOR',
-  'CLIENT',
-];
-const AREAS = ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL', 'MARKETING', 'OPERATIONS'];
+const TRANSVERSAL_ROLES = ['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE'];
 
-const ROLE_LABELS: Record<string, string> = {
-  SUPER_ADMIN: 'Superusuario',
-  GERENTE: 'Gerente',
-  SUBGERENTE: 'Subgerente',
-  COORDINADORA_MINTIC: 'Coordinadora MinTIC',
-  AUXILIAR_MINTIC: 'Auxiliar MinTIC',
-  AUXILIAR_CONTABLE: 'Auxiliar Contable',
-  CONTADORA_JUNIOR: 'Contadora Junior',
-  CONTADORA_SENIOR: 'Contadora Senior',
-  EJECUTIVO_SENIOR: 'Ejecutivo Senior',
-  EJECUTIVO_JUNIOR: 'Ejecutivo Junior',
-  CLIENT: 'Cliente (Portal)',
-};
-
-const AREA_LABELS: Record<string, string> = {
-  MINTIC: 'MinTIC',
-  ACCOUNTING: 'Contable',
-  LEGAL: 'Jurídico',
-  COMMERCIAL: 'Comercial',
-  TECHNICAL: 'Técnico',
-  MARKETING: 'Marketing',
-  OPERATIONS: 'Operaciones',
-};
-
-/** Gerente y Subgerente no tienen área específica — tienen acceso transversal */
-function getDisplayArea(role: string, area?: string | null): string {
-  if (role === 'SUPER_ADMIN') return 'Todas las áreas';
-  if (role === 'GERENTE') return 'Alta Dirección';
-  if (role === 'SUBGERENTE') return 'Dirección General';
-  return area ? (AREA_LABELS[area] ?? area) : '—';
+function getRoleBadge(code: string): string {
+  if (code === 'SUPER_ADMIN') return 'badge-red';
+  if (code === 'GERENTE' || code === 'SUBGERENTE') return 'badge-blue';
+  if (code === 'CLIENT') return 'badge-yellow';
+  return 'badge-green';
 }
-
-const roleBadge: Record<string, string> = {
-  SUPER_ADMIN: 'badge-red',
-  GERENTE: 'badge-blue',
-  SUBGERENTE: 'badge-blue',
-  COORDINADORA_MINTIC: 'badge-green',
-  AUXILIAR_MINTIC: 'badge-green',
-  AUXILIAR_CONTABLE: 'badge-green',
-  CONTADORA_JUNIOR: 'badge-green',
-  CONTADORA_SENIOR: 'badge-green',
-  EJECUTIVO_SENIOR: 'badge-green',
-  EJECUTIVO_JUNIOR: 'badge-green',
-  CLIENT: 'badge-yellow',
-};
 
 interface UserFormData {
   firstName: string;
@@ -93,6 +50,8 @@ export default function UsersPage() {
   const { requireMaster } = useMasterPassword();
   const { can } = usePermissions();
   const [users, setUsers] = useState<UserDto[]>([]);
+  const [roles, setRoles] = useState<RoleParam[]>([]);
+  const [areas, setAreas] = useState<AreaParam[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
@@ -102,6 +61,9 @@ export default function UsersPage() {
   const [editingUser, setEditingUser] = useState<UserDto | null>(null);
   const [form, setForm] = useState<UserFormData>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Password modal
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -109,25 +71,54 @@ export default function UsersPage() {
   const [newPassword, setNewPassword] = useState('');
   const [savingPwd, setSavingPwd] = useState(false);
 
+  const roleLabel = (code: string) =>
+    roles.find((r) => r.code === code)?.label ?? code;
+  const areaLabel = (code: string | null | undefined) =>
+    code ? (areas.find((a) => a.code === code)?.label ?? code) : '';
+
+  function getDisplayArea(role: string, area?: string | null): string {
+    if (role === 'SUPER_ADMIN') return 'Todas las áreas';
+    if (role === 'GERENTE') return 'Alta Dirección';
+    if (role === 'SUBGERENTE') return 'Dirección General';
+    return area ? areaLabel(area) : '—';
+  }
+
   useEffect(() => {
-    fetchUsers();
+    fetchAll();
   }, []);
 
-  async function fetchUsers() {
+  async function fetchAll() {
     setLoading(true);
     try {
-      const data = await usersService.getAll();
-      setUsers(data);
+      const [u, r, a] = await Promise.all([
+        usersService.getAll(),
+        parametersService.listRoles(true),
+        parametersService.listAreas(true),
+      ]);
+      setUsers(u);
+      setRoles(r);
+      setAreas(a);
+      const defaultRole = r.find((x) => x.code === 'EJECUTIVO_JUNIOR') ?? r[0];
+      if (defaultRole) {
+        setForm((prev) => ({ ...prev, role: prev.role || defaultRole.code }));
+      }
     } catch {
-      toast.error('Error cargando usuarios');
+      toast.error('Error cargando datos');
     } finally {
       setLoading(false);
     }
   }
 
+  function resetAvatarState() {
+    setAvatarFile(null);
+    setAvatarPreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+
   function openCreate() {
     setEditingUser(null);
     setForm(EMPTY_FORM);
+    resetAvatarState();
     setShowModal(true);
   }
 
@@ -142,7 +133,50 @@ export default function UsersPage() {
       role: u.role,
       area: u.area ?? '',
     });
+    resetAvatarState();
+    setAvatarPreview(u.avatar ?? null);
     setShowModal(true);
+  }
+
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+      toast.error('Solo imágenes JPG, PNG, WEBP o GIF');
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      toast.error('La imagen debe pesar menos de 3 MB');
+      return;
+    }
+    setAvatarFile(file);
+    const reader = new FileReader();
+    reader.onload = (ev) => setAvatarPreview(ev.target?.result as string);
+    reader.readAsDataURL(file);
+  }
+
+  async function handleRemoveAvatar() {
+    if (editingUser?.avatar) {
+      try {
+        const updated = await usersService.removeAvatar(editingUser.id);
+        setUsers((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+        if (currentUser?.id === updated.id) refreshCurrentUser(updated);
+        toast.success('Foto eliminada');
+      } catch {
+        toast.error('Error eliminando la foto');
+      }
+    }
+    resetAvatarState();
+  }
+
+  function refreshCurrentUser(updated: UserDto) {
+    const stored = localStorage.getItem('user');
+    if (!stored) return;
+    const parsed = JSON.parse(stored);
+    parsed.avatar = updated.avatar;
+    localStorage.setItem('user', JSON.stringify(parsed));
+    // Disparamos un evento para que AuthContext se entere sin recarga.
+    window.dispatchEvent(new CustomEvent('auth:user-updated', { detail: parsed }));
   }
 
   async function handleSave() {
@@ -161,8 +195,13 @@ export default function UsersPage() {
       }
     }
     // Si se está editando y cambia el rol, pedir contraseña maestra
+    // (SUPER_ADMIN no necesita maestra — el backend también lo permite)
     let masterToken: string | undefined;
-    if (editingUser && editingUser.role !== form.role) {
+    if (
+      editingUser &&
+      editingUser.role !== form.role &&
+      currentUser?.role !== 'SUPER_ADMIN'
+    ) {
       const token = await requireMaster(
         'update_user_role',
         `Cambiar rol de ${editingUser.firstName} ${editingUser.lastName}`,
@@ -172,18 +211,18 @@ export default function UsersPage() {
     }
     setSaving(true);
     try {
+      let saved: UserDto;
       if (editingUser) {
         const payload: UpdateUserPayload = {
           firstName: form.firstName,
           lastName: form.lastName,
           email: form.email,
           role: form.role,
-          area: ['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE'].includes(form.role)
+          area: TRANSVERSAL_ROLES.includes(form.role)
             ? undefined
             : (form.area || undefined),
         };
-        const updated = await usersService.update(editingUser.id, payload, masterToken);
-        setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+        saved = await usersService.update(editingUser.id, payload, masterToken);
         toast.success('Usuario actualizado');
       } else {
         const payload: CreateUserPayload = {
@@ -192,15 +231,29 @@ export default function UsersPage() {
           email: form.email,
           password: form.password,
           role: form.role,
-          area: ['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE'].includes(form.role)
+          area: TRANSVERSAL_ROLES.includes(form.role)
             ? undefined
             : (form.area || undefined),
         };
-        const created = await usersService.create(payload);
-        setUsers((prev) => [created, ...prev]);
+        saved = await usersService.create(payload);
         toast.success('Usuario creado');
       }
+      // Si se eligió foto, subirla
+      if (avatarFile) {
+        try {
+          saved = await usersService.uploadAvatar(saved.id, avatarFile);
+        } catch (err: any) {
+          toast.error(err?.response?.data?.message ?? 'Error subiendo la foto');
+        }
+      }
+      if (editingUser) {
+        setUsers((prev) => prev.map((u) => (u.id === saved.id ? saved : u)));
+      } else {
+        setUsers((prev) => [saved, ...prev]);
+      }
+      if (currentUser?.id === saved.id) refreshCurrentUser(saved);
       setShowModal(false);
+      resetAvatarState();
     } catch (err: any) {
       toast.error(err?.response?.data?.message ?? 'Error guardando usuario');
     } finally {
@@ -228,8 +281,12 @@ export default function UsersPage() {
       return;
     }
     if (!confirm(`¿Eliminar a ${u.firstName} ${u.lastName}?`)) return;
-    const token = await requireMaster('delete_user', `Eliminar usuario ${u.firstName} ${u.lastName}`);
-    if (!token) return;
+    let token: string | undefined;
+    if (currentUser?.role !== 'SUPER_ADMIN') {
+      const t = await requireMaster('delete_user', `Eliminar usuario ${u.firstName} ${u.lastName}`);
+      if (!t) return;
+      token = t;
+    }
     try {
       await usersService.remove(u.id, token);
       setUsers((prev) => prev.filter((x) => x.id !== u.id));
@@ -308,8 +365,8 @@ export default function UsersPage() {
           onChange={(e) => setRoleFilter(e.target.value)}
         >
           <option value="">Todos los roles</option>
-          {ROLES.map((r) => (
-            <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+          {roles.map((r) => (
+            <option key={r.code} value={r.code}>{r.label}</option>
           ))}
         </select>
       </div>
@@ -351,8 +408,12 @@ export default function UsersPage() {
                 <tr key={u.id} className="hover:bg-gray-50 dark:hover:bg-dark-200 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-xs font-bold text-white">
-                        {u.firstName[0]}{u.lastName[0]}
+                      <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-brand-500 text-xs font-bold text-white">
+                        {u.avatar ? (
+                          <img src={u.avatar} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <>{u.firstName[0]}{u.lastName[0]}</>
+                        )}
                       </div>
                       <span className="font-medium text-gray-900 dark:text-white">
                         {u.firstName} {u.lastName}
@@ -361,8 +422,8 @@ export default function UsersPage() {
                   </td>
                   <td className="px-6 py-4 text-gray-600 dark:text-gray-300">{u.email}</td>
                   <td className="px-6 py-4">
-                    <span className={`badge ${roleBadge[u.role] ?? 'badge-yellow'}`}>
-                      {ROLE_LABELS[u.role] ?? u.role}
+                    <span className={`badge ${getRoleBadge(u.role)}`}>
+                      {roleLabel(u.role)}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-gray-600 dark:text-gray-300">
@@ -423,6 +484,52 @@ export default function UsersPage() {
         size="md"
       >
         <div className="space-y-4">
+          {/* Avatar uploader */}
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-brand-500 text-white text-xl font-semibold">
+                {avatarPreview ? (
+                  <img src={avatarPreview} alt="avatar" className="h-full w-full object-cover" />
+                ) : (
+                  <span>
+                    {form.firstName?.[0]?.toUpperCase()}
+                    {form.lastName?.[0]?.toUpperCase()}
+                  </span>
+                )}
+              </div>
+              {avatarPreview && (
+                <button
+                  type="button"
+                  onClick={handleRemoveAvatar}
+                  className="absolute -top-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow hover:bg-red-600"
+                  title="Quitar foto"
+                >
+                  <HiOutlineX className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            <div className="flex-1">
+              <button
+                type="button"
+                className="btn-secondary flex items-center gap-2"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <HiOutlineCamera className="h-4 w-4" />
+                {avatarPreview ? 'Cambiar foto' : 'Subir foto'}
+              </button>
+              <p className="mt-1 text-xs text-gray-400">
+                JPG, PNG, WEBP o GIF · máx 3 MB
+              </p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="hidden"
+                onChange={handleAvatarChange}
+              />
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -501,8 +608,8 @@ export default function UsersPage() {
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
               >
-                {ROLES.map((r) => (
-                  <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+                {roles.filter((r) => r.isActive).map((r) => (
+                  <option key={r.code} value={r.code}>{r.label}</option>
                 ))}
               </select>
             </div>
@@ -510,7 +617,7 @@ export default function UsersPage() {
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Área
               </label>
-              {['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE'].includes(form.role) ? (
+              {TRANSVERSAL_ROLES.includes(form.role) ? (
                 <div className="input flex items-center bg-gray-50 dark:bg-dark-200 text-gray-600 dark:text-gray-300">
                   {getDisplayArea(form.role, null)} · acceso transversal
                 </div>
@@ -521,8 +628,8 @@ export default function UsersPage() {
                   onChange={(e) => setForm({ ...form, area: e.target.value })}
                 >
                   <option value="">Sin área</option>
-                  {AREAS.map((a) => (
-                    <option key={a} value={a}>{AREA_LABELS[a]}</option>
+                  {areas.filter((a) => a.isActive).map((a) => (
+                    <option key={a.code} value={a.code}>{a.label}</option>
                   ))}
                 </select>
               )}

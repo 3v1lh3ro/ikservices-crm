@@ -8,6 +8,7 @@ interface User {
   email: string;
   role: string;
   area?: string;
+  avatar?: string | null;
 }
 
 interface AuthContextType {
@@ -30,6 +31,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(JSON.parse(savedUser));
     }
     setLoading(false);
+
+    const handleUpdate = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) setUser(detail);
+    };
+    window.addEventListener('auth:user-updated', handleUpdate);
+    return () => window.removeEventListener('auth:user-updated', handleUpdate);
   }, []);
 
   const login = async (email: string, password: string) => {

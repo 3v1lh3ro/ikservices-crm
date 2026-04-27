@@ -12,6 +12,8 @@ import {
   HiOutlineKey,
   HiOutlineLockClosed,
   HiOutlineCash,
+  HiOutlineMap,
+  HiOutlineAdjustments,
 } from 'react-icons/hi';
 import { useAuth } from '../../context/AuthContext';
 import { usePermissions } from '../../context/PermissionsContext';
@@ -29,11 +31,13 @@ const mainMenu = [
   { path: '/activities', label: 'Actividades', icon: HiOutlineClipboardList, module: 'actividades' },
   { path: '/documents', label: 'Documentos', icon: HiOutlineFolder, module: 'documentos' },
   { path: '/finances', label: 'Finanzas', icon: HiOutlineCash, module: 'finanzas' },
+  { path: '/crc-reports', label: 'Reportes CRC', icon: HiOutlineMap, module: 'reportes_crc' },
 ];
 
 const adminMenu = [
   { path: '/admin/users', label: 'Usuarios', icon: HiOutlineUserGroup, module: 'usuarios' },
   { path: '/admin/permissions', label: 'Permisos', icon: HiOutlineKey, module: 'permisos' },
+  { path: '/admin/parameters', label: 'Parametrización', icon: HiOutlineAdjustments, adminOnly: true },
   { path: '/admin/master-password', label: 'Contraseña Maestra', icon: HiOutlineLockClosed, adminOnly: true },
   { path: '/admin/audit-logs', label: 'Logs de Auditoría', icon: HiOutlineShieldCheck, module: 'auditoria' },
 ];

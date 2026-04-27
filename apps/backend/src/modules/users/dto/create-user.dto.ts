@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength, IsEnum, IsOptional } from 'class-validator';
+import { IsEmail, IsString, MinLength, IsOptional, Matches, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateUserDto {
@@ -19,12 +19,15 @@ export class CreateUserDto {
   @MinLength(6)
   password: string;
 
-  @ApiProperty({ enum: ['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE', 'COORDINADORA_MINTIC', 'AUXILIAR_MINTIC', 'AUXILIAR_CONTABLE', 'CONTADORA_JUNIOR', 'CONTADORA_SENIOR', 'EJECUTIVO_SENIOR', 'EJECUTIVO_JUNIOR', 'CLIENT'] })
-  @IsEnum(['SUPER_ADMIN', 'GERENTE', 'SUBGERENTE', 'COORDINADORA_MINTIC', 'AUXILIAR_MINTIC', 'AUXILIAR_CONTABLE', 'CONTADORA_JUNIOR', 'CONTADORA_SENIOR', 'EJECUTIVO_SENIOR', 'EJECUTIVO_JUNIOR', 'CLIENT'])
+  @ApiProperty({ example: 'EJECUTIVO_JUNIOR', description: 'Código de rol parametrizado' })
+  @IsString()
+  @Matches(/^[A-Z][A-Z0-9_]*$/)
+  @MaxLength(40)
   role: string;
 
-  @ApiPropertyOptional({ enum: ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL', 'MARKETING', 'OPERATIONS'] })
+  @ApiPropertyOptional({ example: 'COMMERCIAL' })
   @IsOptional()
-  @IsEnum(['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL', 'TECHNICAL', 'MARKETING', 'OPERATIONS'])
+  @IsString()
+  @MaxLength(40)
   area?: string;
 }
