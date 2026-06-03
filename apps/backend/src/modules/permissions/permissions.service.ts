@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RolePermissionsEntity } from './permissions.entity';
@@ -29,6 +29,12 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     auditoria: { ver: true },
     permisos: { ver: true, editar: true },
     reportes_crc: FULL,
+    // Área Jurídica
+    contratos: FULL,
+    candidatos: FULL,
+    terceros: FULL,
+    asesorias: FULL,
+    acompanamientos: FULL,
   },
   SUBGERENTE: {
     dashboard: { ver: true },
@@ -149,9 +155,30 @@ export class PermissionsService implements OnModuleInit {
 
   async onModuleInit() {
     for (const role of STAFF_ROLES) {
-      const exists = await this.repo.findOne({ where: { role } });
-      if (!exists) {
-        await this.repo.save({ role, permissions: DEFAULTS[role] ?? {} });
+      const defaults = DEFAULTS[role] ?? {};
+      const existing = await this.repo.findOne({ where: { role } });
+      if (!existing) {
+        await this.repo.save({ role, permissions: defaults });
+        continue;
+      }
+      // Auto-heal: añadir módulos/acciones faltantes desde defaults sin pisar lo que el admin ya configuró
+      const merged: RolePermissionsMap = { ...(existing.permissions || {}) };
+      let mutated = false;
+      for (const [mod, actions] of Object.entries(defaults)) {
+        if (!merged[mod]) {
+          merged[mod] = { ...actions };
+          mutated = true;
+          continue;
+        }
+        for (const [action, value] of Object.entries(actions)) {
+          if (!(action in merged[mod])) {
+            merged[mod][action] = value;
+            mutated = true;
+          }
+        }
+      }
+      if (mutated) {
+        await this.repo.update(existing.id, { permissions: merged });
       }
     }
   }
@@ -172,5 +199,13 @@ export class PermissionsService implements OnModuleInit {
       record.permissions = permissions;
     }
     return this.repo.save(record);
+  }
+
+  async resetToDefaults(role: string): Promise<RolePermissionsEntity> {
+    const defaults = DEFAULTS[role];
+    if (!defaults) {
+      throw new BadRequestException(`No hay valores por defecto para el rol ${role}`);
+    }
+    return this.updateRole(role, defaults);
   }
 }

@@ -15,6 +15,7 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { CrcReportsModule } from './modules/crc-reports/crc-reports.module';
 import { ParametersModule } from './modules/parameters/parameters.module';
+import { ContractsModule } from './modules/contracts/contracts.module';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 
 @Module({
@@ -55,6 +56,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     PaymentsModule,
     CrcReportsModule,
     ParametersModule,
+    ContractsModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },

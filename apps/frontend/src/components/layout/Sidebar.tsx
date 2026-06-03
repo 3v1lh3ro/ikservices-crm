@@ -14,6 +14,11 @@ import {
   HiOutlineCash,
   HiOutlineMap,
   HiOutlineAdjustments,
+  HiOutlineDocumentText,
+  HiOutlineIdentification,
+  HiOutlineOfficeBuilding,
+  HiOutlineChatAlt2,
+  HiOutlineBriefcase,
 } from 'react-icons/hi';
 import { useAuth } from '../../context/AuthContext';
 import { usePermissions } from '../../context/PermissionsContext';
@@ -34,6 +39,14 @@ const mainMenu = [
   { path: '/crc-reports', label: 'Reportes CRC', icon: HiOutlineMap, module: 'reportes_crc' },
 ];
 
+const legalMenu = [
+  { path: '/legal/contracts', label: 'Contratos', icon: HiOutlineDocumentText, module: 'contratos' },
+  { path: '/legal/candidates', label: 'Hojas de vida', icon: HiOutlineIdentification, module: 'candidatos' },
+  { path: '/legal/third-parties', label: 'Terceros', icon: HiOutlineOfficeBuilding, module: 'terceros' },
+  { path: '/legal/consultations', label: 'Asesorías', icon: HiOutlineChatAlt2, module: 'asesorias' },
+  { path: '/legal/accompaniments', label: 'Acompañamientos', icon: HiOutlineBriefcase, module: 'acompanamientos' },
+];
+
 const adminMenu = [
   { path: '/admin/users', label: 'Usuarios', icon: HiOutlineUserGroup, module: 'usuarios' },
   { path: '/admin/permissions', label: 'Permisos', icon: HiOutlineKey, module: 'permisos' },
@@ -49,6 +62,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, sidebarCollapsed 
   const isManager = user?.role === 'SUPER_ADMIN' || user?.role === 'GERENTE';
 
   const visibleMain = mainMenu.filter(item => can(item.module, 'ver'));
+  const visibleLegal = legalMenu.filter(item => can(item.module, 'ver'));
   const visibleAdmin = adminMenu.filter(item => {
     if (item.adminOnly) return isManager;
     return can(item.module!, 'ver');
@@ -137,6 +151,44 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, sidebarCollapsed 
               ))}
             </ul>
           </div>
+
+          {/* Jurídica */}
+          {visibleLegal.length > 0 && (
+            <div>
+              {!collapsed && (
+                <p className="mb-3 px-4 text-xs font-semibold uppercase text-gray-400 dark:text-gray-500">
+                  Jurídica
+                </p>
+              )}
+              {collapsed && (
+                <div className="mx-auto mb-3 h-px w-8 bg-gray-200 dark:bg-dark-300" />
+              )}
+              <ul className="space-y-1">
+                {visibleLegal.map((item) => (
+                  <li key={item.path}>
+                    <NavLink
+                      to={item.path}
+                      title={collapsed ? item.label : undefined}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors
+                        ${collapsed ? 'lg:justify-center lg:px-2' : ''}
+                        ${isActive
+                          ? 'bg-brand-500/10 text-brand-500 dark:bg-brand-500/20'
+                          : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-dark-300 dark:hover:text-white'
+                        }`
+                      }
+                      onClick={() => setSidebarOpen(false)}
+                    >
+                      <item.icon className="h-5 w-5 shrink-0" />
+                      <span className={`transition-all duration-200 ${collapsed ? 'lg:hidden' : ''}`}>
+                        {item.label}
+                      </span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Admin menu — MANAGER only */}
           {isManager && visibleAdmin.length > 0 && (

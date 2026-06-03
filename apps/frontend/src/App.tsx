@@ -12,6 +12,7 @@ import DocumentsListPage from './pages/documents/DocumentsListPage';
 import FinancesPage from './pages/finances/FinancesPage';
 import CrcReportsListPage from './pages/crc-reports/CrcReportsListPage';
 import CrcReportFormPage from './pages/crc-reports/CrcReportFormPage';
+import ContractsListPage from './pages/contracts/ContractsListPage';
 import UsersPage from './pages/admin/UsersPage';
 import AuditLogsPage from './pages/admin/AuditLogsPage';
 import RolePermissionsPage from './pages/admin/RolePermissionsPage';
@@ -55,6 +56,7 @@ export default function App() {
                   <Route path="/crc-reports" element={<CrcReportsListPage />} />
                   <Route path="/crc-reports/new" element={<CrcReportFormPage />} />
                   <Route path="/crc-reports/:id" element={<CrcReportFormPage />} />
+                  <Route path="/legal/contracts" element={<ContractsListPage />} />
                   <Route
                     path="/admin/users"
                     element={

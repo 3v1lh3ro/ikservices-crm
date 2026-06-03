@@ -15,6 +15,12 @@ const MODULES = [
   { key: 'usuarios', label: 'Usuarios', actions: ['ver', 'crear', 'editar', 'eliminar'] },
   { key: 'auditoria', label: 'Auditoría', actions: ['ver'] },
   { key: 'permisos', label: 'Permisos', actions: ['ver', 'editar'] },
+  // Área Jurídica
+  { key: 'contratos', label: 'Contratos', actions: ['ver', 'crear', 'editar', 'eliminar'] },
+  { key: 'candidatos', label: 'Hojas de vida', actions: ['ver', 'crear', 'editar', 'eliminar'] },
+  { key: 'terceros', label: 'Terceros', actions: ['ver', 'crear', 'editar', 'eliminar'] },
+  { key: 'asesorias', label: 'Asesorías', actions: ['ver', 'crear', 'editar', 'eliminar'] },
+  { key: 'acompanamientos', label: 'Acompañamientos', actions: ['ver', 'crear', 'editar', 'eliminar'] },
 ];
 
 const ACTION_LABELS: Record<string, string> = {
