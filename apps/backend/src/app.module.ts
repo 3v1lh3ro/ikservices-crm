@@ -16,6 +16,10 @@ import { PaymentsModule } from './modules/payments/payments.module';
 import { CrcReportsModule } from './modules/crc-reports/crc-reports.module';
 import { ParametersModule } from './modules/parameters/parameters.module';
 import { ContractsModule } from './modules/contracts/contracts.module';
+import { ConsultationsModule } from './modules/consultations/consultations.module';
+import { AccompanimentsModule } from './modules/accompaniments/accompaniments.module';
+import { CandidatesModule } from './modules/candidates/candidates.module';
+import { ThirdPartiesModule } from './modules/third-parties/third-parties.module';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 
 @Module({
@@ -57,6 +61,10 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     CrcReportsModule,
     ParametersModule,
     ContractsModule,
+    ConsultationsModule,
+    AccompanimentsModule,
+    CandidatesModule,
+    ThirdPartiesModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
