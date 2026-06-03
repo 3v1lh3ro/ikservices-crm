@@ -10,6 +10,7 @@ import { processesService } from '../../services/processes.service';
 import ProcessModal from '../../components/processes/ProcessModal';
 import ActivityModal from '../../components/activities/ActivityModal';
 import DocumentUploadModal from '../../components/documents/DocumentUploadModal';
+import ClientModal from '../../components/clients/ClientModal';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { useMasterPassword } from '../../context/MasterPasswordContext';
@@ -77,6 +78,7 @@ export default function ClientDetailPage() {
   const [showProcessModal, setShowProcessModal] = useState(false);
   const [showActivityModal, setShowActivityModal] = useState(false);
   const [showDocModal, setShowDocModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   // inline status editing
   const [editingActivity, setEditingActivity] = useState<string | null>(null);
   const [editingProcess, setEditingProcess] = useState<string | null>(null);
@@ -219,6 +221,9 @@ export default function ClientDetailPage() {
             <option value="ACTIVO">Activo</option>
             <option value="INACTIVO">Inactivo</option>
           </select>
+          <button onClick={() => setShowEditModal(true)} className="btn-secondary flex items-center gap-2 text-sm">
+            <HiOutlinePencil className="h-4 w-4" /> Editar
+          </button>
           {tab === 'Procesos' && (
             <button onClick={() => setShowProcessModal(true)} className="btn-primary flex items-center gap-2 text-sm">
               <HiOutlinePlus className="h-4 w-4" /> Nuevo Proceso
@@ -271,6 +276,9 @@ export default function ClientDetailPage() {
                 ['Origen', client.origin],
                 ['Preferencia contacto', client.contactPreference],
                 ['Clasificacion', client.classification],
+                ['Comercial asignado', client.commercialName || '—'],
+                ['Fecha de inicio', client.startDate ? new Date(client.startDate).toLocaleDateString('es-CO') : '—'],
+                ['Fecha de finalizacion', client.endDate ? new Date(client.endDate).toLocaleDateString('es-CO') : '—'],
               ] as [string, string][]).map(([k, v]) => (
                 <div key={k} className="flex justify-between border-b border-gray-100 dark:border-dark-300 pb-1.5">
                   <dt className="text-sm text-gray-500 dark:text-gray-400">{k}</dt>
@@ -532,6 +540,12 @@ export default function ClientDetailPage() {
           clientId={id}
         />
       )}
+      <ClientModal
+        open={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        onCreated={loadClient}
+        client={client}
+      />
     </div>
   );
 }

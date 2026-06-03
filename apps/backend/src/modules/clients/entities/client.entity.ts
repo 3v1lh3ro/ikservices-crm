@@ -94,6 +94,16 @@ export class ClientEntity {
   @Column({ type: 'varchar', default: 'ACTIVO' })
   status: string;
 
+  // Vinculación comercial
+  @Column({ type: 'date', nullable: true })
+  startDate: Date | null;
+
+  @Column({ type: 'date', nullable: true })
+  endDate: Date | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  commercialName: string | null;
+
   // Datos empresariales
   @Column()
   companyName: string;

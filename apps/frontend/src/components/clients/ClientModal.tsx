@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Modal from '../common/Modal';
 import { clientsService } from '../../services/clients.service';
 import toast from 'react-hot-toast';
@@ -7,6 +7,7 @@ interface Props {
   open: boolean;
   onClose: () => void;
   onCreated: () => void;
+  client?: any | null; // si viene, el modal opera en modo edición
 }
 
 const CLIENT_TYPES: Array<[string, string]> = [
@@ -58,18 +59,47 @@ const DIAN_RESPONSIBILITIES = [
   'Facturación Electrónica', 'Autorretenedor',
 ];
 
-export default function ClientModal({ open, onClose, onCreated }: Props) {
+const EMPTY_FORM = {
+  fullName: '', clientType: 'CLIENTE_POTENCIAL', documentIdType: 'NIT', documentNumber: '',
+  phone: '', email: '', address: '', city: 'Pasto', department: 'Narino',
+  origin: 'LLAMADA_FRIA', contactPreference: 'WHATSAPP',
+  classification: 'PROSPECT_COLD', trafficLight: 'GREEN',
+  companyName: '', nit: '', companyType: '', legalRepresentative: '',
+  companyPhone: '', corporateEmail: '', companyAddress: '', companyCity: '', companyWebsite: '',
+  niifGroup: '', taxRegime: '', ciiuCode: '', ciiuDescription: '',
+  startDate: '', endDate: '', commercialName: '',
+};
+
+type ClientForm = typeof EMPTY_FORM;
+
+function formFromClient(c: any): ClientForm {
+  const f: any = { ...EMPTY_FORM };
+  for (const k of Object.keys(EMPTY_FORM)) {
+    if (c[k] !== undefined && c[k] !== null) f[k] = c[k];
+  }
+  // Las fechas vienen como ISO/'YYYY-MM-DD'; el input date necesita 'YYYY-MM-DD'
+  f.startDate = c.startDate ? String(c.startDate).slice(0, 10) : '';
+  f.endDate = c.endDate ? String(c.endDate).slice(0, 10) : '';
+  return f as ClientForm;
+}
+
+export default function ClientModal({ open, onClose, onCreated, client }: Props) {
+  const isEdit = !!client;
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({
-    fullName: '', clientType: 'CLIENTE_POTENCIAL', documentIdType: 'NIT', documentNumber: '',
-    phone: '', email: '', address: '', city: 'Pasto', department: 'Narino',
-    origin: 'LLAMADA_FRIA', contactPreference: 'WHATSAPP',
-    classification: 'PROSPECT_COLD', trafficLight: 'GREEN',
-    companyName: '', nit: '', companyType: '', legalRepresentative: '',
-    companyPhone: '', corporateEmail: '', companyAddress: '', companyCity: '', companyWebsite: '',
-    niifGroup: '', taxRegime: '', ciiuCode: '', ciiuDescription: '',
-  });
+  const [form, setForm] = useState<ClientForm>(EMPTY_FORM);
   const [dianResp, setDianResp] = useState<string[]>([]);
+
+  // Al abrir, precargar datos del cliente (edición) o limpiar (creación)
+  useEffect(() => {
+    if (!open) return;
+    if (client) {
+      setForm(formFromClient(client));
+      setDianResp(Array.isArray(client.dianResponsibilities) ? client.dianResponsibilities : []);
+    } else {
+      setForm(EMPTY_FORM);
+      setDianResp([]);
+    }
+  }, [open, client]);
 
   const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
@@ -82,22 +112,28 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
     setSaving(true);
     try {
       const payload: Record<string, unknown> = { ...form, dianResponsibilities: dianResp };
-      ['companyType', 'niifGroup', 'taxRegime', 'ciiuCode', 'ciiuDescription'].forEach(k => {
+      ['companyType', 'niifGroup', 'taxRegime', 'ciiuCode', 'ciiuDescription',
+       'startDate', 'endDate', 'commercialName'].forEach(k => {
         if (!payload[k]) delete payload[k];
       });
-      await clientsService.create(payload);
-      toast.success('Cliente creado');
+      if (isEdit) {
+        await clientsService.update(client.id, payload);
+        toast.success('Cliente actualizado');
+      } else {
+        await clientsService.create(payload);
+        toast.success('Cliente creado');
+      }
       onCreated();
       onClose();
     } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? 'Error al crear cliente');
+      toast.error(err?.response?.data?.message ?? (isEdit ? 'Error al actualizar cliente' : 'Error al crear cliente'));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Nuevo Cliente" size="xl">
+    <Modal open={open} onClose={onClose} title={isEdit ? 'Editar Cliente' : 'Nuevo Cliente'} size="xl">
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Identificación */}
         <div>
@@ -134,6 +170,25 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
                 <option value="RED">Rojo - Moroso</option>
                 <option value="BLUE">Azul - Fidelizado</option>
               </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Vinculación comercial */}
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Vinculación Comercial</h4>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha de inicio</label>
+              <input type="date" className="input" value={form.startDate} onChange={e => set('startDate', e.target.value)} />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha de finalización</label>
+              <input type="date" className="input" value={form.endDate} onChange={e => set('endDate', e.target.value)} />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre del comercial</label>
+              <input className="input" value={form.commercialName} onChange={e => set('commercialName', e.target.value)} placeholder="Ej. María Gómez" />
             </div>
           </div>
         </div>
@@ -284,7 +339,7 @@ export default function ClientModal({ open, onClose, onCreated }: Props) {
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" onClick={onClose} className="btn-secondary">Cancelar</button>
           <button type="submit" disabled={saving} className="btn-primary disabled:opacity-50">
-            {saving ? 'Guardando...' : 'Crear Cliente'}
+            {saving ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear Cliente'}
           </button>
         </div>
       </form>

@@ -108,6 +108,21 @@ export class CreateClientDto {
   @IsEnum(['ACTIVO', 'INACTIVO'])
   status?: string;
 
+  @ApiPropertyOptional({ example: '2026-01-15' })
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-31' })
+  @IsOptional()
+  @IsDateString()
+  endDate?: string;
+
+  @ApiPropertyOptional({ example: 'María Gómez' })
+  @IsOptional()
+  @IsString()
+  commercialName?: string;
+
   @ApiProperty({ example: 'Redes del Sur S.A.S.' })
   @IsString()
   companyName: string;

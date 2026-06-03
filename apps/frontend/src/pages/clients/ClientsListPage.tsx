@@ -41,7 +41,12 @@ export default function ClientsListPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [editClient, setEditClient] = useState<any | null>(null);
   const [filterType, setFilterType] = useState('');
+
+  const openCreate = () => { setEditClient(null); setShowModal(true); };
+  const openEdit = (c: any) => { setEditClient(c); setShowModal(true); };
+  const closeModal = () => { setShowModal(false); setEditClient(null); };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -76,7 +81,7 @@ export default function ClientsListPage() {
           </p>
         </div>
         {can('clientes', 'crear') && (
-          <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
+          <button onClick={openCreate} className="btn-primary flex items-center gap-2">
             <HiOutlinePlus className="h-5 w-5" /> Nuevo Cliente
           </button>
         )}
@@ -114,8 +119,8 @@ export default function ClientsListPage() {
             <p className="text-gray-500 dark:text-gray-400">
               {search || filterType ? 'Sin resultados para tu busqueda' : 'No hay clientes registrados'}
             </p>
-            {!search && !filterType && (
-              <button onClick={() => setShowModal(true)} className="btn-primary mt-4 text-sm">
+            {!search && !filterType && can('clientes', 'crear') && (
+              <button onClick={openCreate} className="btn-primary mt-4 text-sm">
                 Crear primer cliente
               </button>
             )}
@@ -153,9 +158,16 @@ export default function ClientsListPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <Link to={`/clients/${c.id}`} className="text-sm font-medium text-brand-500 hover:text-brand-600">
-                      Ver detalle →
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <Link to={`/clients/${c.id}`} className="text-sm font-medium text-brand-500 hover:text-brand-600">
+                        Ver detalle →
+                      </Link>
+                      {can('clientes', 'editar') && (
+                        <button onClick={() => openEdit(c)} className="text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                          Editar
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -166,8 +178,9 @@ export default function ClientsListPage() {
 
       <ClientModal
         open={showModal}
-        onClose={() => setShowModal(false)}
+        onClose={closeModal}
         onCreated={load}
+        client={editClient}
       />
     </div>
   );
