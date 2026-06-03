@@ -1,26 +1,8 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { HiOutlineShieldCheck, HiOutlineLockClosed } from 'react-icons/hi';
+import { HiOutlineShieldCheck, HiOutlineLockClosed, HiOutlineRefresh } from 'react-icons/hi';
 import { permissionsService } from '../../services/permissions.service';
-
-const MANAGEABLE_ROLES = [
-  'GERENTE', 'SUBGERENTE', 'COORDINADORA_MINTIC', 'AUXILIAR_MINTIC',
-  'AUXILIAR_CONTABLE', 'CONTADORA_JUNIOR', 'CONTADORA_SENIOR',
-  'EJECUTIVO_SENIOR', 'EJECUTIVO_JUNIOR', 'CLIENT',
-];
-
-const ROLE_LABELS: Record<string, string> = {
-  GERENTE: 'Gerente',
-  SUBGERENTE: 'Subgerente',
-  COORDINADORA_MINTIC: 'Coordinadora MinTIC',
-  AUXILIAR_MINTIC: 'Auxiliar MinTIC',
-  AUXILIAR_CONTABLE: 'Auxiliar Contable',
-  CONTADORA_JUNIOR: 'Contadora Junior',
-  CONTADORA_SENIOR: 'Contadora Senior',
-  EJECUTIVO_SENIOR: 'Ejecutivo Senior',
-  EJECUTIVO_JUNIOR: 'Ejecutivo Junior',
-  CLIENT: 'Cliente (Portal)',
-};
+import { parametersService } from '../../services/parameters.service';
 
 const MODULES = [
   { key: 'dashboard', label: 'Dashboard', actions: ['ver'] },
@@ -59,8 +41,11 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
   );
 }
 
+type RoleTab = { code: string; label: string };
+
 export default function RolePermissionsPage() {
-  const [activeRole, setActiveRole] = useState(MANAGEABLE_ROLES[0]);
+  const [roles, setRoles] = useState<RoleTab[]>([]);
+  const [activeRole, setActiveRole] = useState('');
   const [allPerms, setAllPerms] = useState<Record<string, PermMap>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -70,13 +55,28 @@ export default function RolePermissionsPage() {
     loadAll();
   }, []);
 
+  function labelFor(role: string): string {
+    return roles.find(r => r.code === role)?.label ?? role;
+  }
+
   async function loadAll() {
     setLoading(true);
     try {
-      const list = await permissionsService.getAll();
+      const [list, roleParams] = await Promise.all([
+        permissionsService.getAll(),
+        parametersService.listRoles(),
+      ]);
       const map: Record<string, PermMap> = {};
       for (const rp of list) map[rp.role] = rp.permissions;
       setAllPerms(map);
+
+      // Pestañas dinámicas: todos los roles del catálogo excepto SUPER_ADMIN
+      // (que bypasea permisos) y roles inactivos.
+      const tabs = roleParams
+        .filter(r => r.code !== 'SUPER_ADMIN' && r.isActive)
+        .map(r => ({ code: r.code, label: r.label }));
+      setRoles(tabs);
+      setActiveRole(prev => (prev && tabs.some(t => t.code === prev) ? prev : tabs[0]?.code ?? ''));
     } catch {
       toast.error('Error cargando permisos');
     } finally {
@@ -106,10 +106,25 @@ export default function RolePermissionsPage() {
     setSaving(true);
     try {
       await permissionsService.updateRole(activeRole, getPerms(activeRole));
-      toast.success(`Permisos de ${ROLE_LABELS[activeRole]} guardados`);
+      toast.success(`Permisos de ${labelFor(activeRole)} guardados`);
       setDirty(false);
     } catch {
       toast.error('Error guardando permisos');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleReset() {
+    if (!confirm(`¿Restaurar los permisos de ${labelFor(activeRole)} a los valores predeterminados?`)) return;
+    setSaving(true);
+    try {
+      const updated = await permissionsService.resetToDefaults(activeRole);
+      setAllPerms(prev => ({ ...prev, [activeRole]: updated.permissions }));
+      setDirty(false);
+      toast.success(`Permisos de ${labelFor(activeRole)} restaurados`);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message ?? 'Error restaurando permisos');
     } finally {
       setSaving(false);
     }
@@ -133,15 +148,26 @@ export default function RolePermissionsPage() {
             Configura qué puede hacer cada rol en cada módulo
           </p>
         </div>
-        {dirty && (
+        <div className="flex items-center gap-2">
           <button
-            className="btn-primary"
-            onClick={handleSave}
+            className="btn-secondary flex items-center gap-2"
+            onClick={handleReset}
             disabled={saving}
+            title="Restaurar valores predeterminados"
           >
-            {saving ? 'Guardando...' : 'Guardar cambios'}
+            <HiOutlineRefresh className="h-4 w-4" />
+            Restaurar defaults
           </button>
-        )}
+          {dirty && (
+            <button
+              className="btn-primary"
+              onClick={handleSave}
+              disabled={saving}
+            >
+              {saving ? 'Guardando...' : 'Guardar cambios'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* SUPER_ADMIN banner */}
@@ -165,17 +191,17 @@ export default function RolePermissionsPage() {
           {/* Role tabs */}
           <div className="overflow-x-auto border-b border-gray-200 dark:border-dark-300">
             <div className="flex min-w-max">
-              {MANAGEABLE_ROLES.map((role) => (
+              {roles.map(({ code, label }) => (
                 <button
-                  key={role}
-                  onClick={() => handleTabChange(role)}
+                  key={code}
+                  onClick={() => handleTabChange(code)}
                   className={`whitespace-nowrap px-5 py-3 text-sm font-medium transition-colors border-b-2 ${
-                    activeRole === role
+                    activeRole === code
                       ? 'border-brand-500 text-brand-500'
                       : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
                   }`}
                 >
-                  {ROLE_LABELS[role]}
+                  {label}
                 </button>
               ))}
             </div>
@@ -230,7 +256,7 @@ export default function RolePermissionsPage() {
           {/* Save footer */}
           <div className="border-t border-gray-200 dark:border-dark-300 px-6 py-4 flex justify-between items-center">
             <p className="text-xs text-gray-400 dark:text-gray-500">
-              Los cambios se aplican cuando el usuario recarga la sesión
+              Los usuarios afectados deben cerrar sesión e iniciar de nuevo para ver los cambios
             </p>
             <button
               className="btn-primary disabled:opacity-50"
