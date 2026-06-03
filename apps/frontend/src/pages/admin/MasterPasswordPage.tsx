@@ -17,6 +17,10 @@ export default function MasterPasswordPage() {
   const [changeNew, setChangeNew] = useState('');
   const [changeConfirm, setChangeConfirm] = useState('');
 
+  // Reset form (olvidé la contraseña maestra)
+  const [resetMode, setResetMode] = useState(false);
+  const [accountPwd, setAccountPwd] = useState('');
+
   useEffect(() => {
     masterPasswordService.status()
       .then((s) => setConfigured(s.configured))
@@ -52,6 +56,24 @@ export default function MasterPasswordPage() {
       setOldPwd(''); setChangeNew(''); setChangeConfirm('');
     } catch (err: any) {
       toast.error(err?.response?.data?.message ?? 'Error al cambiar');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleReset(e: React.FormEvent) {
+    e.preventDefault();
+    if (!accountPwd) return toast.error('Ingresa tu contraseña de inicio de sesión');
+    setSaving(true);
+    try {
+      await masterPasswordService.reset(accountPwd);
+      toast.success('Contraseña maestra restablecida. Configura una nueva.');
+      setConfigured(false);
+      setResetMode(false);
+      setAccountPwd('');
+      setOldPwd(''); setChangeNew(''); setChangeConfirm('');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message ?? 'Error al restablecer');
     } finally {
       setSaving(false);
     }
@@ -109,6 +131,32 @@ export default function MasterPasswordPage() {
             {saving ? 'Configurando...' : 'Configurar contraseña maestra'}
           </button>
         </form>
+      ) : resetMode ? (
+        <form onSubmit={handleReset} className="card space-y-4 max-w-md border-amber-200 bg-amber-50 dark:bg-amber-500/10">
+          <div className="flex items-center gap-2">
+            <HiOutlineExclamation className="h-5 w-5 text-amber-600" />
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Restablecer contraseña maestra</h2>
+          </div>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            Si nadie recuerda la contraseña maestra actual, confirma tu identidad con tu
+            contraseña de inicio de sesión. Se borrará la contraseña maestra y podrás
+            configurar una nueva desde cero.
+          </p>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Tu contraseña de inicio de sesión *
+            </label>
+            <input type="password" className="input" value={accountPwd} onChange={(e) => setAccountPwd(e.target.value)} required autoComplete="current-password" />
+          </div>
+          <div className="flex gap-2">
+            <button type="button" className="btn-secondary w-full" onClick={() => { setResetMode(false); setAccountPwd(''); }} disabled={saving}>
+              Cancelar
+            </button>
+            <button type="submit" className="btn-primary w-full disabled:opacity-50" disabled={saving}>
+              {saving ? 'Restableciendo...' : 'Restablecer'}
+            </button>
+          </div>
+        </form>
       ) : (
         <form onSubmit={handleChange} className="card space-y-4 max-w-md">
           <div className="flex items-center gap-2">
@@ -135,6 +183,9 @@ export default function MasterPasswordPage() {
           </div>
           <button type="submit" className="btn-primary w-full disabled:opacity-50" disabled={saving}>
             {saving ? 'Cambiando...' : 'Cambiar contraseña maestra'}
+          </button>
+          <button type="button" className="w-full text-sm text-amber-700 hover:underline dark:text-amber-400" onClick={() => setResetMode(true)}>
+            ¿Olvidaste la contraseña maestra? Restablecer
           </button>
         </form>
       )}

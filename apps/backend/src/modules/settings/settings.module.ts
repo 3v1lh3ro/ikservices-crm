@@ -6,11 +6,13 @@ import { SettingEntity } from './settings.entity';
 import { SettingsService } from './settings.service';
 import { MasterPasswordService } from './master-password.service';
 import { MasterPasswordController } from './master-password.controller';
+import { UsersModule } from '../users/users.module';
 
 @Global()
 @Module({
   imports: [
     TypeOrmModule.forFeature([SettingEntity]),
+    UsersModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

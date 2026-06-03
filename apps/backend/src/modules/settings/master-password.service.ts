@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { SettingsService, MASTER_PASSWORD_KEY } from './settings.service';
+import { UsersService } from '../users/users.service';
 
 const TOKEN_TTL = '2m';
 
@@ -10,6 +11,7 @@ export class MasterPasswordService {
   constructor(
     private readonly settings: SettingsService,
     private readonly jwt: JwtService,
+    private readonly users: UsersService,
   ) {}
 
   async isSet(): Promise<boolean> {
@@ -37,6 +39,21 @@ export class MasterPasswordService {
     }
     const newHash = await bcrypt.hash(newPlain, 10);
     await this.settings.set(MASTER_PASSWORD_KEY, newHash);
+  }
+
+  /**
+   * Restablece la contraseña maestra sin requerir la maestra actual.
+   * Para evitar bloqueos permanentes, el GERENTE confirma su identidad con
+   * su propia contraseña de inicio de sesión. Tras el reset, la maestra
+   * queda "no configurada" y debe definirse de nuevo desde cero.
+   */
+  async reset(accountPassword: string, userId: string): Promise<void> {
+    const user = await this.users.findById(userId);
+    const ok = await bcrypt.compare(accountPassword, user.password);
+    if (!ok) {
+      throw new UnauthorizedException('Tu contraseña de inicio de sesión es incorrecta');
+    }
+    await this.settings.delete(MASTER_PASSWORD_KEY);
   }
 
   async verify(plain: string, action: string, userId: string): Promise<string> {

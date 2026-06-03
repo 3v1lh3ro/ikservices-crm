@@ -57,6 +57,21 @@ export class MasterPasswordController {
     return { success: true };
   }
 
+  @Post('reset')
+  @Roles('GERENTE')
+  @ApiOperation({ summary: 'Restablece la contraseña maestra confirmando la contraseña de la cuenta' })
+  async reset(@Body('password') password: string, @Req() req: Request & { user: any }) {
+    await this.service.reset(password, req.user.id);
+    await this.audit.log({
+      userId: req.user.id,
+      userEmail: req.user.email,
+      action: 'MASTER_PASSWORD_RESET',
+      entityType: 'settings',
+      details: { event: 'reset via account password' },
+    });
+    return { success: true };
+  }
+
   @Post('verify')
   @ApiOperation({ summary: 'Verifica la contraseña maestra y retorna un token para la acción' })
   async verify(

@@ -31,4 +31,8 @@ export class SettingsService {
     const count = await this.repo.count({ where: { key } });
     return count > 0;
   }
+
+  async delete(key: string): Promise<void> {
+    await this.repo.delete({ key });
+  }
 }

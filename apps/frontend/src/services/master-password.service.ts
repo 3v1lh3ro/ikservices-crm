@@ -14,6 +14,10 @@ export const masterPasswordService = {
     await api.put('/master-password/change', { oldPassword, newPassword });
   },
 
+  async reset(accountPassword: string): Promise<void> {
+    await api.post('/master-password/reset', { password: accountPassword });
+  },
+
   async verify(password: string, action: string): Promise<string> {
     const { data } = await api.post('/master-password/verify', { password, action });
     return data.token;
