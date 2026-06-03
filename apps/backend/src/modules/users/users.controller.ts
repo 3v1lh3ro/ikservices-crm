@@ -8,13 +8,13 @@ import { ApiTags, ApiBearerAuth, ApiOperation, ApiConsumes } from '@nestjs/swagg
 import { Request } from 'express';
 import { UsersService } from './users.service';
 import { AvatarStorageService } from './avatar-storage.service';
+import { MasterPasswordService } from '../settings/master-password.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
 import { MasterPasswordGuard } from '../../common/guards/master-password.guard';
-import { Roles } from '../../common/decorators/roles.decorator';
 import { RequirePermission } from '../../common/decorators/permission.decorator';
 import { RequireMaster } from '../../common/decorators/require-master.decorator';
 
@@ -28,10 +28,10 @@ export class UsersController {
   constructor(
     private readonly usersService: UsersService,
     private readonly avatarStorage: AvatarStorageService,
+    private readonly masterPassword: MasterPasswordService,
   ) {}
 
   @Post()
-  @Roles('GERENTE', 'SUBGERENTE')
   @RequirePermission('usuarios', 'crear')
   @ApiOperation({ summary: 'Crear usuario' })
   async create(@Body() dto: CreateUserDto) {
@@ -41,7 +41,6 @@ export class UsersController {
   }
 
   @Get()
-  @Roles('GERENTE', 'SUBGERENTE')
   @RequirePermission('usuarios', 'ver')
   @ApiOperation({ summary: 'Listar usuarios' })
   async findAll() {
@@ -57,18 +56,39 @@ export class UsersController {
   }
 
   @Put(':id')
-  @Roles('GERENTE', 'SUBGERENTE')
   @RequirePermission('usuarios', 'editar')
-  @RequireMaster('update_user_role')
   @ApiOperation({ summary: 'Actualizar usuario (cambio de rol requiere maestra)' })
-  async update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
+  async update(
+    @Param('id') id: string,
+    @Body() dto: UpdateUserDto,
+    @Req() req: Request & { user: any },
+  ) {
+    // La contraseña maestra solo se exige cuando realmente cambia el rol.
+    // Editar nombre, email o área no la requiere (SUPER_ADMIN siempre bypasea).
+    const current = await this.usersService.findById(id);
+    const roleChanged = dto.role !== undefined && dto.role !== current.role;
+    if (roleChanged && req.user?.role !== 'SUPER_ADMIN') {
+      const token = req.headers['x-master-token'];
+      if (!token || typeof token !== 'string') {
+        throw new ForbiddenException({
+          code: 'MASTER_REQUIRED',
+          message: 'Contraseña maestra requerida',
+        });
+      }
+      const ok = this.masterPassword.verifyToken(token, 'update_user_role', req.user.id);
+      if (!ok) {
+        throw new ForbiddenException({
+          code: 'MASTER_INVALID',
+          message: 'Token de contraseña maestra inválido o expirado',
+        });
+      }
+    }
     const user = await this.usersService.update(id, dto);
     const { password, ...result } = user;
     return result;
   }
 
   @Patch(':id/toggle-active')
-  @Roles('GERENTE', 'SUBGERENTE')
   @RequirePermission('usuarios', 'editar')
   @ApiOperation({ summary: 'Activar / desactivar usuario' })
   async toggleActive(@Param('id') id: string, @Req() req: Request & { user: any }) {
@@ -78,7 +98,6 @@ export class UsersController {
   }
 
   @Put(':id/password')
-  @Roles('GERENTE', 'SUBGERENTE')
   @RequirePermission('usuarios', 'editar')
   @ApiOperation({ summary: 'Cambiar contrasena de usuario' })
   async changePassword(
@@ -90,7 +109,6 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @Roles('GERENTE', 'SUBGERENTE')
   @RequirePermission('usuarios', 'eliminar')
   @RequireMaster('delete_user')
   @ApiOperation({ summary: 'Eliminar usuario (requiere contraseña maestra)' })
