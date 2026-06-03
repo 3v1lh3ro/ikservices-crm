@@ -11,6 +11,25 @@ interface Props {
   clientId?: string;
 }
 
+// Fechas máximas de entrega del reporte trimestral MinTIC
+// (Resolución 175 de 2021, Anexo 2 — Sección B "Fechas de entrega")
+const QUARTER_LABELS: Record<string, string> = {
+  '1T': '1T (ene–mar) · vence 30 abr',
+  '2T': '2T (abr–jun) · vence 31 jul',
+  '3T': '3T (jul–sep) · vence 31 oct',
+  '4T': '4T (oct–dic) · vence 31 ene (año sig.)',
+};
+
+function quarterDueDate(quarter: string, baseYear: number): string {
+  switch (quarter) {
+    case '1T': return `${baseYear}-04-30`;
+    case '2T': return `${baseYear}-07-31`;
+    case '3T': return `${baseYear}-10-31`;
+    case '4T': return `${baseYear + 1}-01-31`;
+    default: return '';
+  }
+}
+
 export default function ActivityModal({ open, onClose, onCreated, clientId }: Props) {
   const [saving, setSaving] = useState(false);
   const [users, setUsers] = useState<{ id: string; firstName: string; lastName: string }[]>([]);
@@ -20,6 +39,7 @@ export default function ActivityModal({ open, onClose, onCreated, clientId }: Pr
     assignedToId: '',
     startDate: new Date().toISOString().split('T')[0],
     dueDate: '',
+    reportingQuarter: '',
   });
 
   useEffect(() => {
@@ -30,6 +50,17 @@ export default function ActivityModal({ open, onClose, onCreated, clientId }: Pr
 
   const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
+  // Al cambiar de área, si deja de ser MinTIC se limpia el trimestre
+  const setArea = (v: string) =>
+    setForm(f => ({ ...f, area: v, reportingQuarter: v === 'MINTIC' ? f.reportingQuarter : '' }));
+
+  // Al elegir trimestre, autocompletar la fecha límite oficial
+  const setQuarter = (q: string) =>
+    setForm(f => {
+      const baseYear = f.startDate ? new Date(f.startDate).getFullYear() : new Date().getFullYear();
+      return { ...f, reportingQuarter: q, dueDate: q ? quarterDueDate(q, baseYear) : f.dueDate };
+    });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.assignedToId) return toast.error('Selecciona un responsable');
@@ -38,6 +69,7 @@ export default function ActivityModal({ open, onClose, onCreated, clientId }: Pr
     try {
       await api.post('/activities', {
         ...form,
+        reportingQuarter: form.area === 'MINTIC' && form.reportingQuarter ? form.reportingQuarter : undefined,
         clientId: clientId || undefined,
       });
       toast.success('Actividad creada');
@@ -71,7 +103,7 @@ export default function ActivityModal({ open, onClose, onCreated, clientId }: Pr
           {/* Area */}
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Area *</label>
-            <select className="input" value={form.area} onChange={e => set('area', e.target.value)}>
+            <select className="input" value={form.area} onChange={e => setArea(e.target.value)}>
               <option value="MINTIC">MinTIC</option>
               <option value="ACCOUNTING">Contable</option>
               <option value="LEGAL">Juridico</option>
@@ -97,6 +129,26 @@ export default function ActivityModal({ open, onClose, onCreated, clientId }: Pr
               ))}
             </select>
           </div>
+
+          {/* Trimestre de presentación (solo MinTIC) */}
+          {form.area === 'MINTIC' && (
+            <div className="col-span-2">
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Trimestre de presentación MinTIC
+              </label>
+              <select className="input" value={form.reportingQuarter} onChange={e => setQuarter(e.target.value)}>
+                <option value="">Sin trimestre</option>
+                {Object.entries(QUARTER_LABELS).map(([v, l]) => (
+                  <option key={v} value={v}>{l}</option>
+                ))}
+              </select>
+              {form.reportingQuarter && (
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Fecha límite oficial autocompletada. Puedes ajustarla manualmente abajo si lo necesitas.
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Fecha inicio */}
           <div>

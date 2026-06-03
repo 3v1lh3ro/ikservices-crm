@@ -32,6 +32,11 @@ export class CreateActivityDto {
   @IsDateString()
   dueDate: string;
 
+  @ApiPropertyOptional({ enum: ['1T', '2T', '3T', '4T'] })
+  @IsOptional()
+  @IsEnum(['1T', '2T', '3T', '4T'])
+  reportingQuarter?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()

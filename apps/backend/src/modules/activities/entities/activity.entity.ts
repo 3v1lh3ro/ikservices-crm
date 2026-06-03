@@ -53,6 +53,10 @@ export class ActivityEntity {
   @Column({ type: 'date' })
   dueDate: Date;
 
+  // Trimestre de presentación MinTIC (Resolución 175 de 2021): 1T/2T/3T/4T
+  @Column({ type: 'varchar', nullable: true })
+  reportingQuarter: string | null;
+
   @Column({ type: 'int', default: 0 })
   progressPercent: number;
 

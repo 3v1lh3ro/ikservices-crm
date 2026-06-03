@@ -90,6 +90,7 @@ export default function ActivitiesListPage() {
                 <th className="px-4 py-3 text-sm font-medium text-gray-500">Responsable</th>
                 <th className="px-4 py-3 text-sm font-medium text-gray-500">Estado</th>
                 <th className="px-4 py-3 text-sm font-medium text-gray-500">Avance</th>
+                <th className="px-4 py-3 text-sm font-medium text-gray-500">Trimestre</th>
                 <th className="px-4 py-3 text-sm font-medium text-gray-500">Fecha Limite</th>
               </tr>
             </thead>
@@ -102,7 +103,7 @@ export default function ActivitiesListPage() {
                     {a.assignedTo ? `${a.assignedTo.firstName} ${a.assignedTo.lastName}` : '—'}
                   </td>
                   <td className="px-4 py-3">
-                    {editingId === a.id ? (
+                    {can('actividades', 'editar') && editingId === a.id ? (
                       <select
                         className="input py-1 text-xs"
                         value={a.status}
@@ -115,7 +116,11 @@ export default function ActivitiesListPage() {
                         ))}
                       </select>
                     ) : (
-                      <button onClick={() => setEditingId(a.id)}>
+                      <button
+                        onClick={() => can('actividades', 'editar') && setEditingId(a.id)}
+                        disabled={!can('actividades', 'editar')}
+                        className={!can('actividades', 'editar') ? 'cursor-not-allowed' : ''}
+                      >
                         <span className={statusLabels[a.status]?.cls || 'badge-yellow'}>
                           {statusLabels[a.status]?.label || a.status}
                         </span>
@@ -129,10 +134,18 @@ export default function ActivitiesListPage() {
                         min={0} max={100} step={5}
                         value={a.progressPercent}
                         onChange={e => updateProgress(a.id, Number(e.target.value))}
-                        className="h-1.5 w-20 accent-brand-500"
+                        disabled={!can('actividades', 'editar')}
+                        className="h-1.5 w-20 accent-brand-500 disabled:cursor-not-allowed disabled:opacity-50"
                       />
                       <span className="text-xs text-gray-500">{a.progressPercent}%</span>
                     </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    {a.reportingQuarter ? (
+                      <span className="badge-blue">{a.reportingQuarter}</span>
+                    ) : (
+                      <span className="text-sm text-gray-400">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
                     {a.dueDate ? new Date(a.dueDate).toLocaleDateString('es-CO') : '—'}
