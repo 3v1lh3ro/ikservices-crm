@@ -103,6 +103,11 @@ export class CreateClientDto {
   @IsEnum(['GREEN', 'YELLOW', 'RED', 'BLUE'])
   trafficLight?: string;
 
+  @ApiPropertyOptional({ enum: ['ACTIVO', 'INACTIVO'] })
+  @IsOptional()
+  @IsEnum(['ACTIVO', 'INACTIVO'])
+  status?: string;
+
   @ApiProperty({ example: 'Redes del Sur S.A.S.' })
   @IsString()
   companyName: string;

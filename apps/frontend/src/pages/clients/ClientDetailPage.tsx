@@ -80,6 +80,7 @@ export default function ClientDetailPage() {
   // inline status editing
   const [editingActivity, setEditingActivity] = useState<string | null>(null);
   const [editingProcess, setEditingProcess] = useState<string | null>(null);
+  const [savingStatus, setSavingStatus] = useState(false);
 
   const loadClient = useCallback(async () => {
     if (!id) return;
@@ -149,6 +150,20 @@ export default function ClientDetailPage() {
     } catch { toast.error('Error al actualizar'); }
   };
 
+  const updateClientStatus = async (status: string) => {
+    if (!id || status === client.status) return;
+    setSavingStatus(true);
+    try {
+      await clientsService.update(id, { status });
+      setClient((prev: any) => ({ ...prev, status }));
+      toast.success(status === 'ACTIVO' ? 'Cliente marcado como activo' : 'Cliente marcado como inactivo');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message ?? 'Error al actualizar el estado');
+    } finally {
+      setSavingStatus(false);
+    }
+  };
+
   const deleteDocument = async (docId: string) => {
     if (!confirm('¿Eliminar este documento?')) return;
     const token = await requireMaster('delete_document', 'Eliminar documento');
@@ -176,13 +191,34 @@ export default function ClientDetailPage() {
         <div className="flex items-center gap-3">
           <span className={`h-3 w-3 rounded-full ${trafficLightColors[client.trafficLight] || 'bg-gray-400'}`} />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{client.fullName}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{client.fullName}</h1>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  client.status === 'INACTIVO'
+                    ? 'bg-gray-200 text-gray-600 dark:bg-dark-300 dark:text-gray-300'
+                    : 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400'
+                }`}
+              >
+                {client.status === 'INACTIVO' ? 'Inactivo' : 'Activo'}
+              </span>
+            </div>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {clientTypeLabels[client.clientType]} · {client.city}, {client.department}
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          <select
+            className="input py-1.5 text-sm w-auto"
+            value={client.status === 'INACTIVO' ? 'INACTIVO' : 'ACTIVO'}
+            onChange={(e) => updateClientStatus(e.target.value)}
+            disabled={savingStatus}
+            title="Estado del cliente"
+          >
+            <option value="ACTIVO">Activo</option>
+            <option value="INACTIVO">Inactivo</option>
+          </select>
           {tab === 'Procesos' && (
             <button onClick={() => setShowProcessModal(true)} className="btn-primary flex items-center gap-2 text-sm">
               <HiOutlinePlus className="h-4 w-4" /> Nuevo Proceso

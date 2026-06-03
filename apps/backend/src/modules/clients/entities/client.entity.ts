@@ -90,6 +90,10 @@ export class ClientEntity {
   @Column({ type: 'enum', enum: ['GREEN', 'YELLOW', 'RED', 'BLUE'], default: 'GREEN' })
   trafficLight: string;
 
+  // Estado operativo del cliente: ACTIVO / INACTIVO
+  @Column({ type: 'varchar', default: 'ACTIVO' })
+  status: string;
+
   // Datos empresariales
   @Column()
   companyName: string;
