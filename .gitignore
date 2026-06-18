@@ -13,10 +13,20 @@ coverage/
 *.tsbuildinfo
 
 # Claude Code local settings
-.claude/settings.local.json
+.claude/
 
 # Uploads de desarrollo
 apps/backend/uploads/
 
 # Cloud SQL proxy binary local
 scripts/cloud-sql-proxy.exe
+
+# Datos sensibles de facturacion electronica (NO subir: PII, NITs, CUFEs, tokens)
+docs/FRA XML/
+docs/*.xlsx
+docs/dian_link.txt
+*.har
+
+# Documentos internos / auditorias de clientes
+docs/*.docx
+docs/Mapas Inalredes/

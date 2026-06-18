@@ -12,6 +12,7 @@ import {
   HiOutlineKey,
   HiOutlineLockClosed,
   HiOutlineCash,
+  HiOutlineInboxIn,
   HiOutlineMap,
   HiOutlineAdjustments,
   HiOutlineDocumentText,
@@ -36,6 +37,7 @@ const mainMenu = [
   { path: '/activities', label: 'Actividades', icon: HiOutlineClipboardList, module: 'actividades' },
   { path: '/documents', label: 'Documentos', icon: HiOutlineFolder, module: 'documentos' },
   { path: '/finances', label: 'Finanzas', icon: HiOutlineCash, module: 'finanzas' },
+  { path: '/electronic-invoices', label: 'Recepción FE', icon: HiOutlineInboxIn, module: 'finanzas' },
   { path: '/crc-reports', label: 'Reportes CRC', icon: HiOutlineMap, module: 'reportes_crc' },
 ];
 

@@ -20,6 +20,7 @@ import { ConsultationsModule } from './modules/consultations/consultations.modul
 import { AccompanimentsModule } from './modules/accompaniments/accompaniments.module';
 import { CandidatesModule } from './modules/candidates/candidates.module';
 import { ThirdPartiesModule } from './modules/third-parties/third-parties.module';
+import { ElectronicInvoicesModule } from './modules/electronic-invoices/electronic-invoices.module';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 
 @Module({
@@ -65,6 +66,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     AccompanimentsModule,
     CandidatesModule,
     ThirdPartiesModule,
+    ElectronicInvoicesModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },

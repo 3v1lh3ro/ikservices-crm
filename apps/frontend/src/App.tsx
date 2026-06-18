@@ -10,6 +10,7 @@ import ProcessesListPage from './pages/processes/ProcessesListPage';
 import ActivitiesListPage from './pages/activities/ActivitiesListPage';
 import DocumentsListPage from './pages/documents/DocumentsListPage';
 import FinancesPage from './pages/finances/FinancesPage';
+import ElectronicInvoicesPage from './pages/finances/ElectronicInvoicesPage';
 import CrcReportsListPage from './pages/crc-reports/CrcReportsListPage';
 import CrcReportFormPage from './pages/crc-reports/CrcReportFormPage';
 import ContractsListPage from './pages/contracts/ContractsListPage';
@@ -57,6 +58,7 @@ export default function App() {
                   <Route path="/activities" element={<ActivitiesListPage />} />
                   <Route path="/documents" element={<DocumentsListPage />} />
                   <Route path="/finances" element={<FinancesPage />} />
+                  <Route path="/electronic-invoices" element={<ElectronicInvoicesPage />} />
                   <Route path="/crc-reports" element={<CrcReportsListPage />} />
                   <Route path="/crc-reports/new" element={<CrcReportFormPage />} />
                   <Route path="/crc-reports/:id" element={<CrcReportFormPage />} />
