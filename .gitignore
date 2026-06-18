@@ -30,3 +30,7 @@ docs/dian_link.txt
 # Documentos internos / auditorias de clientes
 docs/*.docx
 docs/Mapas Inalredes/
+
+# Scripts generadores de documentos con datos de clientes (NITs, auditorias, GCP)
+scripts/generate_hallazgos_web.py
+scripts/generate_informe_sesion.py
