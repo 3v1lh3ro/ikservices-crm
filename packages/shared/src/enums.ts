@@ -154,6 +154,9 @@ export enum MinticProcessType {
   ISP_LICENSE_REQUEST = 'ISP_LICENSE_REQUEST',   // Solicitud habilitación ISP
   LICENSE_UPDATE = 'LICENSE_UPDATE',              // Actualización de licencia
   INDICATORS_REPORT = 'INDICATORS_REPORT',        // Reporte de indicadores
+  MINISTRY_ANNUAL_CONTRACT = 'MINISTRY_ANNUAL_CONTRACT',     // Contrato año ministerio
+  MINISTRY_MONTHLY_CONTRACT = 'MINISTRY_MONTHLY_CONTRACT',   // Contrato mensual ministerio
+  MINISTRY_QUARTERLY_REPORT = 'MINISTRY_QUARTERLY_REPORT',   // Presentación trimestral ministerio
 }
 
 // === Tipos de proceso contable ===

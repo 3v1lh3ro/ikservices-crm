@@ -22,4 +22,9 @@ export const permissionsService = {
     const { data } = await api.put(`/permissions/${role}`, { permissions });
     return data;
   },
+
+  async resetToDefaults(role: string): Promise<RolePermissions> {
+    const { data } = await api.post(`/permissions/${role}/reset`);
+    return data;
+  },
 };

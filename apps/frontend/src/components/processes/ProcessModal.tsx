@@ -25,6 +25,9 @@ const AREA_TYPES: Record<string, Array<[string, string]>> = {
     ['ISP_LICENSE_REQUEST', 'Solicitud habilitación ISP'],
     ['LICENSE_UPDATE', 'Actualización de licencia'],
     ['INDICATORS_REPORT', 'Reporte de indicadores'],
+    ['MINISTRY_ANNUAL_CONTRACT', 'Contrato Año Ministerio'],
+    ['MINISTRY_MONTHLY_CONTRACT', 'Contrato Mensual Ministerio'],
+    ['MINISTRY_QUARTERLY_REPORT', 'Presentación Trimestral Ministerio'],
   ],
   ACCOUNTING: [
     ['INCOME_TAX', 'Declaración de Renta'],
@@ -139,7 +142,7 @@ export default function ProcessModal({ open, onClose, onCreated, clientId }: Pro
 
   useEffect(() => {
     if (open) {
-      usersService.getAll().then(setUsers).catch(() => {});
+      usersService.getAssignable().then(setUsers).catch(() => {});
       if (!clientId) {
         clientsService.getAll(1, 100).then(r => setClients(r.data || [])).catch(() => {});
       }

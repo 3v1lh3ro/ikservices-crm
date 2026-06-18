@@ -48,6 +48,15 @@ export class UsersController {
     return users.map(({ password, ...user }) => user);
   }
 
+  @Get('assignable')
+  @ApiOperation({ summary: 'Listar usuarios asignables (selects de procesos/actividades)' })
+  async findAssignable() {
+    const users = await this.usersService.findAll();
+    return users
+      .filter((u) => u.isActive)
+      .map((u) => ({ id: u.id, firstName: u.firstName, lastName: u.lastName }));
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Obtener usuario por ID' })
   async findOne(@Param('id') id: string) {

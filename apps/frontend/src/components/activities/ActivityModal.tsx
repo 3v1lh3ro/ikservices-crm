@@ -44,7 +44,7 @@ export default function ActivityModal({ open, onClose, onCreated, clientId }: Pr
 
   useEffect(() => {
     if (open) {
-      usersService.getAll().then(setUsers).catch(() => {});
+      usersService.getAssignable().then(setUsers).catch(() => {});
     }
   }, [open]);
 

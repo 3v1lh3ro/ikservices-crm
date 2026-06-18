@@ -1,4 +1,4 @@
-import { Controller, Get, Put, Param, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Put, Post, Param, Body, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -30,5 +30,12 @@ export class PermissionsController {
   @ApiOperation({ summary: 'Actualizar permisos de un rol' })
   update(@Param('role') role: string, @Body('permissions') permissions: RolePermissionsMap) {
     return this.permissionsService.updateRole(role, permissions);
+  }
+
+  @Post(':role/reset')
+  @RequirePermission('permisos', 'editar')
+  @ApiOperation({ summary: 'Restablecer permisos del rol a valores por defecto' })
+  reset(@Param('role') role: string) {
+    return this.permissionsService.resetToDefaults(role);
   }
 }

@@ -41,7 +41,7 @@ export default function AccompanimentsListPage() {
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { if (open) usersService.getAll().then(setUsers).catch(() => {}); }, [open]);
+  useEffect(() => { if (open) usersService.getAssignable().then(setUsers).catch(() => {}); }, [open]);
 
   const openCreate = () => { setEditId(null); setForm({ ...EMPTY }); setOpen(true); };
   const openEdit = (c: any) => {

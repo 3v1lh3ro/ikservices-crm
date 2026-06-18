@@ -64,7 +64,7 @@ export default function ContractModal({ open, onClose, onSaved, contract }: Prop
   useEffect(() => {
     if (!open) return;
     clientsService.getAll(1, 200).then(r => setClients(r.data || [])).catch(() => {});
-    usersService.getAll().then(setUsers).catch(() => {});
+    usersService.getAssignable().then(setUsers).catch(() => {});
     if (contract) {
       const f: any = { ...EMPTY };
       for (const k of Object.keys(EMPTY)) if (contract[k] !== undefined && contract[k] !== null) f[k] = contract[k];

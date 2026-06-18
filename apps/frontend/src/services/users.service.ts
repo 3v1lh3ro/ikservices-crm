@@ -35,6 +35,12 @@ export const usersService = {
     return data;
   },
 
+  // Lista mínima (id + nombre) para selects de asignación. No requiere permiso usuarios:ver.
+  async getAssignable(): Promise<{ id: string; firstName: string; lastName: string }[]> {
+    const { data } = await api.get('/users/assignable');
+    return data;
+  },
+
   async getById(id: string): Promise<UserDto> {
     const { data } = await api.get(`/users/${id}`);
     return data;
