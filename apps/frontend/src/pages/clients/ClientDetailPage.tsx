@@ -62,6 +62,13 @@ const areaLabels: Record<string, string> = {
   LEGAL: 'Jurídico', COMMERCIAL: 'Comercial', TECHNICAL: 'Técnico',
   MARKETING: 'Marketing', OPERATIONS: 'Operaciones',
 };
+const commercialStatusLabels: Record<string, string> = {
+  NO_CONTRATADO: 'No contratado', COTIZADO: 'Cotizado', EN_SEGUIMIENTO: 'En seguimiento',
+  PERDIDO: 'Perdido', CONTRATADO: 'Contratado',
+};
+const commercialAreaLabels: Record<string, string> = {
+  MINTIC: 'Ministerio', COMMERCIAL: 'Comercial', ACCOUNTING: 'Contable', LEGAL: 'Jurídico',
+};
 const TABS = ['Informacion', 'Procesos', 'Actividades', 'Documentos'] as const;
 type Tab = typeof TABS[number];
 
@@ -276,6 +283,9 @@ export default function ClientDetailPage() {
                 ['Preferencia contacto', client.contactPreference],
                 ['Clasificacion', client.classification],
                 ['Comercial asignado', client.commercialName || '—'],
+                ['Estado comercial', commercialStatusLabels[client.commercialStatus] || '—'],
+                ['Área de interés', commercialAreaLabels[client.commercialArea] || '—'],
+                ['Observación', client.commercialNotes || '—'],
                 ['Fecha de inicio', client.startDate ? new Date(client.startDate).toLocaleDateString('es-CO') : '—'],
                 ['Fecha de finalizacion', client.endDate ? new Date(client.endDate).toLocaleDateString('es-CO') : '—'],
               ] as [string, string][]).map(([k, v]) => (

@@ -69,6 +69,7 @@ const EMPTY_FORM = {
   companyPhone: '', corporateEmail: '', companyAddress: '', companyCity: '', companyWebsite: '',
   niifGroup: '', taxRegime: '', ciiuCode: '', ciiuDescription: '',
   startDate: '', endDate: '', commercialName: '',
+  commercialStatus: '', commercialArea: '', commercialNotes: '',
 };
 
 type ClientForm = typeof EMPTY_FORM;
@@ -113,9 +114,10 @@ export default function ClientModal({ open, onClose, onCreated, client }: Props)
     setSaving(true);
     try {
       const payload: Record<string, unknown> = { ...form, dianResponsibilities: dianResp };
-      ['companyType', 'niifGroup', 'taxRegime', 'ciiuCode', 'ciiuDescription',
-       'startDate', 'endDate', 'commercialName'].forEach(k => {
-        if (!payload[k]) delete payload[k];
+      // Limpiar cualquier campo opcional vacío para que el backend reciba undefined
+      // (ej. corporateEmail valida formato email y rechaza cadena vacía).
+      Object.keys(payload).forEach(k => {
+        if (payload[k] === '') delete payload[k];
       });
       if (isEdit) {
         await clientsService.update(client.id, payload);
@@ -194,6 +196,43 @@ export default function ClientModal({ open, onClose, onCreated, client }: Props)
           </div>
         </div>
 
+        {/* Seguimiento comercial (prospectos / cotizaciones) */}
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Seguimiento Comercial</h4>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Estado comercial</label>
+              <select className="input" value={form.commercialStatus} onChange={e => set('commercialStatus', e.target.value)}>
+                <option value="">Sin definir</option>
+                <option value="NO_CONTRATADO">No contratado</option>
+                <option value="COTIZADO">Cotizado</option>
+                <option value="EN_SEGUIMIENTO">En seguimiento</option>
+                <option value="PERDIDO">Perdido</option>
+                <option value="CONTRATADO">Contratado</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Área de interés</label>
+              <select className="input" value={form.commercialArea} onChange={e => set('commercialArea', e.target.value)}>
+                <option value="">Sin definir</option>
+                <option value="MINTIC">Ministerio (MinTIC)</option>
+                <option value="COMMERCIAL">Comercial</option>
+                <option value="ACCOUNTING">Contable</option>
+                <option value="LEGAL">Jurídico</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Observación</label>
+              <textarea
+                className="input min-h-[72px]"
+                value={form.commercialNotes}
+                onChange={e => set('commercialNotes', e.target.value)}
+                placeholder="Proceso cotizado/contratado y qué pasó con el cliente..."
+              />
+            </div>
+          </div>
+        </div>
+
         {/* Contacto */}
         <div>
           <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Contacto</h4>
@@ -237,19 +276,20 @@ export default function ClientModal({ open, onClose, onCreated, client }: Props)
 
         {/* Datos empresariales */}
         <div>
-          <h4 className="mb-3 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Datos Empresariales</h4>
+          <h4 className="mb-1 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">Datos Empresariales</h4>
+          <p className="mb-3 text-xs text-gray-400">Opcionales — para prospectos / cotizaciones basta con los datos básicos de arriba.</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Razón social *</label>
-              <input className="input" value={form.companyName} onChange={e => set('companyName', e.target.value)} required />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Razón social</label>
+              <input className="input" value={form.companyName} onChange={e => set('companyName', e.target.value)} />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">NIT *</label>
-              <input className="input" value={form.nit} onChange={e => set('nit', e.target.value)} required />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">NIT</label>
+              <input className="input" value={form.nit} onChange={e => set('nit', e.target.value)} />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Representante legal *</label>
-              <input className="input" value={form.legalRepresentative} onChange={e => set('legalRepresentative', e.target.value)} required />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Representante legal</label>
+              <input className="input" value={form.legalRepresentative} onChange={e => set('legalRepresentative', e.target.value)} />
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Tipo de empresa</label>
@@ -265,24 +305,24 @@ export default function ClientModal({ open, onClose, onCreated, client }: Props)
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Teléfono empresa *</label>
-              <input className="input" value={form.companyPhone} onChange={e => set('companyPhone', e.target.value)} required placeholder="6027XXXXXX" />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Teléfono empresa</label>
+              <input className="input" value={form.companyPhone} onChange={e => set('companyPhone', e.target.value)} placeholder="6027XXXXXX" />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Correo corporativo *</label>
-              <input type="email" className="input" value={form.corporateEmail} onChange={e => set('corporateEmail', e.target.value)} required placeholder="info@empresa.com" />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Correo corporativo</label>
+              <input type="email" className="input" value={form.corporateEmail} onChange={e => set('corporateEmail', e.target.value)} placeholder="info@empresa.com" />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Dirección empresa *</label>
-              <input className="input" value={form.companyAddress} onChange={e => set('companyAddress', e.target.value)} required placeholder="Calle 18 #25-30" />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Dirección empresa</label>
+              <input className="input" value={form.companyAddress} onChange={e => set('companyAddress', e.target.value)} placeholder="Calle 18 #25-30" />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Municipio empresa *</label>
-              <input className="input" value={form.companyCity} onChange={e => set('companyCity', e.target.value)} required placeholder="Pasto" />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Municipio empresa</label>
+              <input className="input" value={form.companyCity} onChange={e => set('companyCity', e.target.value)} placeholder="Pasto" />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Página web *</label>
-              <input className="input" value={form.companyWebsite} onChange={e => set('companyWebsite', e.target.value)} required placeholder="https://empresa.com" />
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Página web</label>
+              <input className="input" value={form.companyWebsite} onChange={e => set('companyWebsite', e.target.value)} placeholder="https://empresa.com" />
             </div>
           </div>
         </div>

@@ -30,8 +30,8 @@ export class ClientEntity {
   @Column()
   documentNumber: string;
 
-  @Column()
-  legalRepresentative: string;
+  @Column({ type: 'varchar', nullable: true })
+  legalRepresentative: string | null;
 
   @Column({ type: 'varchar', nullable: true })
   economicActivity: string | null;
@@ -104,12 +104,25 @@ export class ClientEntity {
   @Column({ type: 'varchar', nullable: true })
   commercialName: string | null;
 
-  // Datos empresariales
-  @Column()
-  companyName: string;
+  // Seguimiento comercial (prospectos / cotizaciones)
+  // NO_CONTRATADO | COTIZADO | EN_SEGUIMIENTO | PERDIDO | CONTRATADO
+  @Column({ type: 'varchar', nullable: true })
+  commercialStatus: string | null;
 
-  @Column()
-  nit: string;
+  // Área de interés del prospecto: MINTIC | ACCOUNTING | LEGAL | COMMERCIAL
+  @Column({ type: 'varchar', nullable: true })
+  commercialArea: string | null;
+
+  // Observación: proceso cotizado / contratado y qué pasó con el cliente
+  @Column({ type: 'text', nullable: true })
+  commercialNotes: string | null;
+
+  // Datos empresariales
+  @Column({ type: 'varchar', nullable: true })
+  companyName: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  nit: string | null;
 
   @Column({ type: 'enum', enum: ['SAS', 'LTDA', 'NATURAL_PERSON', 'COOPERATIVE', 'SA', 'FOUNDATION', 'OTHER'], nullable: true })
   companyType: string | null;

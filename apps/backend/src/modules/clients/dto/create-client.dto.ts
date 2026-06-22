@@ -31,9 +31,10 @@ export class CreateClientDto {
   @IsString()
   documentNumber: string;
 
-  @ApiProperty({ example: 'Juan Pérez' })
+  @ApiPropertyOptional({ example: 'Juan Pérez' })
+  @IsOptional()
   @IsString()
-  legalRepresentative: string;
+  legalRepresentative?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -123,43 +124,66 @@ export class CreateClientDto {
   @IsString()
   commercialName?: string;
 
-  @ApiProperty({ example: 'Redes del Sur S.A.S.' })
-  @IsString()
-  companyName: string;
+  // Seguimiento comercial (prospectos / cotizaciones)
+  @ApiPropertyOptional({ enum: ['NO_CONTRATADO', 'COTIZADO', 'EN_SEGUIMIENTO', 'PERDIDO', 'CONTRATADO'] })
+  @IsOptional()
+  @IsEnum(['NO_CONTRATADO', 'COTIZADO', 'EN_SEGUIMIENTO', 'PERDIDO', 'CONTRATADO'])
+  commercialStatus?: string;
 
-  @ApiProperty({ example: '900123456-7' })
+  @ApiPropertyOptional({ enum: ['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL'] })
+  @IsOptional()
+  @IsEnum(['MINTIC', 'ACCOUNTING', 'LEGAL', 'COMMERCIAL'])
+  commercialArea?: string;
+
+  @ApiPropertyOptional({ example: 'Cotizó reporte CRC; quedó en seguimiento por presupuesto.' })
+  @IsOptional()
   @IsString()
-  nit: string;
+  commercialNotes?: string;
+
+  @ApiPropertyOptional({ example: 'Redes del Sur S.A.S.' })
+  @IsOptional()
+  @IsString()
+  companyName?: string;
+
+  @ApiPropertyOptional({ example: '900123456-7' })
+  @IsOptional()
+  @IsString()
+  nit?: string;
 
   @ApiPropertyOptional({ enum: ['SAS', 'LTDA', 'NATURAL_PERSON', 'COOPERATIVE', 'SA', 'FOUNDATION', 'OTHER'] })
   @IsOptional()
   @IsEnum(['SAS', 'LTDA', 'NATURAL_PERSON', 'COOPERATIVE', 'SA', 'FOUNDATION', 'OTHER'])
   companyType?: string;
 
-  @ApiProperty({ example: '6027123456' })
+  @ApiPropertyOptional({ example: '6027123456' })
+  @IsOptional()
   @IsString()
-  companyPhone: string;
+  companyPhone?: string;
 
-  @ApiProperty({ example: 'info@empresa.com' })
+  @ApiPropertyOptional({ example: 'info@empresa.com' })
+  @IsOptional()
   @IsEmail()
-  corporateEmail: string;
+  corporateEmail?: string;
 
-  @ApiProperty({ example: 'Calle 18 #25-30' })
+  @ApiPropertyOptional({ example: 'Calle 18 #25-30' })
+  @IsOptional()
   @IsString()
-  companyAddress: string;
+  companyAddress?: string;
 
-  @ApiProperty({ example: 'Pasto' })
+  @ApiPropertyOptional({ example: 'Pasto' })
+  @IsOptional()
   @IsString()
-  companyCity: string;
+  companyCity?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   companyDepartment?: string;
 
-  @ApiProperty({ example: 'https://empresa.com' })
+  @ApiPropertyOptional({ example: 'https://empresa.com' })
+  @IsOptional()
   @IsString()
-  companyWebsite: string;
+  companyWebsite?: string;
 
   // NIIF / DIAN / CIIU
   @ApiPropertyOptional({ enum: ['GRUPO_I', 'GRUPO_II', 'GRUPO_III'] })
