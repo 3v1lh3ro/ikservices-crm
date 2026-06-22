@@ -36,12 +36,16 @@ export class ProcessEntity {
   @Column()
   clientId: string;
 
-  @ManyToOne(() => UserEntity)
+  @ManyToOne(() => UserEntity, { nullable: true })
   @JoinColumn({ name: 'assignedToId' })
-  assignedTo: UserEntity;
+  assignedTo: UserEntity | null;
 
-  @Column()
-  assignedToId: string;
+  @Column({ type: 'uuid', nullable: true })
+  assignedToId: string | null;
+
+  // Etiqueta cuando el responsable no es un usuario (ej. "IKS", "Área Contable")
+  @Column({ type: 'varchar', nullable: true })
+  assignedToLabel: string | null;
 
   @Column({ type: 'date' })
   startDate: Date;
@@ -77,12 +81,18 @@ export class ProcessEntity {
   @Column({ type: 'uuid', nullable: true })
   approvedById: string | null;
 
+  @Column({ type: 'varchar', nullable: true })
+  approvedByLabel: string | null;
+
   @ManyToOne(() => UserEntity, { nullable: true })
   @JoinColumn({ name: 'elaboratedById' })
   elaboratedBy: UserEntity | null;
 
   @Column({ type: 'uuid', nullable: true })
   elaboratedById: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  elaboratedByLabel: string | null;
 
   @Column({ type: 'text', nullable: true })
   observations: string | null;

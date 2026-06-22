@@ -101,6 +101,25 @@ const STATUSES: Array<[string, string]> = [
   ['SUSPENDED', 'Suspendido'],
 ];
 
+// Opciones especiales (no-usuario) para los selects de responsables.
+// El value se prefija con "special:" para distinguirlo de un UUID de usuario.
+const SPECIAL_ASSIGNEES: Array<[string, string]> = [
+  ['special:IKS', 'IKS (empresa)'],
+  ['special:AREA_MINTIC', 'Área MinTIC'],
+  ['special:AREA_ACCOUNTING', 'Área Contable'],
+  ['special:AREA_LEGAL', 'Área Jurídica'],
+  ['special:AREA_COMMERCIAL', 'Área Comercial'],
+];
+const SPECIAL_LABELS: Record<string, string> = Object.fromEntries(
+  SPECIAL_ASSIGNEES.map(([v, l]) => [v, l.replace(' (empresa)', '')]),
+);
+// Dado el value del select, devuelve {id} si es usuario o {label} si es opción especial.
+function resolveAssignee(val: string): { id?: string; label?: string } {
+  if (!val) return {};
+  if (val.startsWith('special:')) return { label: SPECIAL_LABELS[val] || val.slice(8) };
+  return { id: val };
+}
+
 const DEFAULT_STAGES: Record<string, string[]> = {
   MINTIC: ['Documentos', 'Diligenciamiento', 'Revisión', 'Soporte', 'Entrega'],
   ACCOUNTING: ['Recepción', 'Conciliación', 'Declaración', 'Soporte', 'Entrega'],
@@ -173,8 +192,19 @@ export default function ProcessModal({ open, onClose, onCreated, clientId }: Pro
         ...form,
         stages: stages.filter(s => s.trim()).map((name, order) => ({ name, order: order + 1 })),
       };
-      // limpiar opcionales vacíos
-      ['approvedById', 'initialDiagnosis', 'observations'].forEach(k => {
+      // Resolver responsables: usuario (UUID) vs opción especial (IKS / área -> label)
+      const assigned = resolveAssignee(form.assignedToId);
+      const elaborated = resolveAssignee(form.elaboratedById);
+      const approved = resolveAssignee(form.approvedById);
+      payload.assignedToId = assigned.id;
+      payload.assignedToLabel = assigned.label;
+      payload.elaboratedById = elaborated.id;
+      payload.elaboratedByLabel = elaborated.label;
+      payload.approvedById = approved.id;
+      payload.approvedByLabel = approved.label;
+      // limpiar opcionales vacíos / indefinidos
+      ['assignedToId', 'assignedToLabel', 'elaboratedById', 'elaboratedByLabel',
+       'approvedById', 'approvedByLabel', 'initialDiagnosis', 'observations'].forEach(k => {
         if (!payload[k]) delete payload[k];
       });
       await processesService.create(payload);
@@ -242,21 +272,36 @@ export default function ProcessModal({ open, onClose, onCreated, clientId }: Pro
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Responsable (asignado) *</label>
               <select className="input" value={form.assignedToId} onChange={e => set('assignedToId', e.target.value)} required>
                 <option value="">Seleccionar...</option>
-                {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+                <optgroup label="Usuarios">
+                  {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+                </optgroup>
+                <optgroup label="Especiales">
+                  {SPECIAL_ASSIGNEES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </optgroup>
               </select>
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Elaborado por *</label>
               <select className="input" value={form.elaboratedById} onChange={e => set('elaboratedById', e.target.value)} required>
                 <option value="">Seleccionar...</option>
-                {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+                <optgroup label="Usuarios">
+                  {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+                </optgroup>
+                <optgroup label="Especiales">
+                  {SPECIAL_ASSIGNEES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </optgroup>
               </select>
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Aprobado por</label>
               <select className="input" value={form.approvedById} onChange={e => set('approvedById', e.target.value)}>
                 <option value="">Seleccionar (opcional)...</option>
-                {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+                <optgroup label="Usuarios">
+                  {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+                </optgroup>
+                <optgroup label="Especiales">
+                  {SPECIAL_ASSIGNEES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </optgroup>
               </select>
             </div>
             <div>

@@ -33,9 +33,26 @@ export class CreateProcessDto {
   @IsUUID()
   clientId: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID()
-  assignedToId: string;
+  assignedToId?: string;
+
+  // Etiqueta cuando el responsable/elaborador/aprobador no es un usuario (ej. "IKS", "Área Contable")
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  assignedToLabel?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  approvedByLabel?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  elaboratedByLabel?: string;
 
   @ApiProperty()
   @IsDateString()
