@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 
 const AREA_FOLDERS: Record<string, string[]> = {
   MINTIC: ['SER', 'HECAA', 'CRC', 'Poliza', 'Auditorias', 'Implementacion CUN', 'Mapa de cobertura', 'Pagina web normativa'],
-  ACCOUNTING: ['RUT', 'Camara de Comercio', 'Facturas', 'Estados financieros', 'Declaraciones', 'Nomina electronica', 'Exogena'],
+  ACCOUNTING: ['RUT', 'Camara de Comercio', 'CC Representante Legal', 'CC Socio 1', 'CC Socio 2', 'CC Socio 3', 'Contrato', 'Facturas', 'Estados financieros', 'Declaraciones', 'Nomina electronica', 'Exogena'],
   LEGAL: ['Estatutos', 'Actas', 'Contratos', 'Requerimientos', 'PQRS'],
   COMMERCIAL: ['Propuestas', 'Cotizaciones', 'Ordenes de servicio'],
   TECHNICAL: ['Mapas de cobertura', 'Paginas web', 'Soportes tecnicos'],

@@ -57,6 +57,7 @@ const DIAN_RESPONSIBILITIES = [
   'IVA', 'Retefuente', 'ICA', 'Renta',
   'Información Exógena', 'Nómina Electrónica',
   'Facturación Electrónica', 'Autorretenedor',
+  'Informante de Beneficiarios Finales', 'Obligado a llevar contabilidad',
 ];
 
 const EMPTY_FORM = {
