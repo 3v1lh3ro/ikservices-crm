@@ -3,7 +3,6 @@ import { useParams, Link } from 'react-router-dom';
 import {
   HiOutlineArrowLeft, HiOutlinePlus, HiOutlineUpload,
   HiOutlinePencil, HiOutlineTrash, HiOutlineDownload,
-  HiOutlineCheckCircle,
 } from 'react-icons/hi';
 import { clientsService } from '../../services/clients.service';
 import { processesService } from '../../services/processes.service';
@@ -368,11 +367,11 @@ export default function ClientDetailPage() {
                     </td>
                     <td className="px-4 py-3">
                       <button
-                        onClick={() => updateProcessStatus(p.id, 'COMPLETED')}
-                        className="text-green-500 hover:text-green-700"
-                        title="Marcar finalizado"
+                        onClick={() => setEditingProcess(p.id)}
+                        className="text-brand-500 hover:text-brand-600"
+                        title="Editar estado"
                       >
-                        <HiOutlineCheckCircle className="h-5 w-5" />
+                        <HiOutlinePencil className="h-5 w-5" />
                       </button>
                     </td>
                   </tr>

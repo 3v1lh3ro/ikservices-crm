@@ -20,6 +20,8 @@ const SYSTEM_ROLES: SystemRoleSeed[] = [
   { code: 'AUXILIAR_CONTABLE', label: 'Auxiliar Contable', area: 'ACCOUNTING', sortOrder: 60 },
   { code: 'CONTADORA_JUNIOR', label: 'Contadora Junior', area: 'ACCOUNTING', sortOrder: 70 },
   { code: 'CONTADORA_SENIOR', label: 'Contadora Senior', area: 'ACCOUNTING', sortOrder: 80 },
+  { code: 'COORDINADOR_JURIDICO', label: 'Coordinador Jurídico', area: 'LEGAL', sortOrder: 82 },
+  { code: 'AUXILIAR_JURIDICO', label: 'Auxiliar Jurídico', area: 'LEGAL', sortOrder: 84 },
   { code: 'EJECUTIVO_SENIOR', label: 'Ejecutivo Senior', area: 'COMMERCIAL', sortOrder: 90 },
   { code: 'EJECUTIVO_JUNIOR', label: 'Ejecutivo Junior', area: 'COMMERCIAL', sortOrder: 100 },
   { code: 'CLIENT', label: 'Cliente (Portal)', area: null, sortOrder: 200 },

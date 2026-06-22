@@ -9,6 +9,7 @@ export type RolePermissionsMap = Record<string, ModulePermissions>;
 const STAFF_ROLES = [
   'GERENTE', 'SUBGERENTE', 'COORDINADORA_MINTIC', 'AUXILIAR_MINTIC',
   'AUXILIAR_CONTABLE', 'CONTADORA_JUNIOR', 'CONTADORA_SENIOR',
+  'COORDINADOR_JURIDICO', 'AUXILIAR_JURIDICO',
   'EJECUTIVO_SENIOR', 'EJECUTIVO_JUNIOR', 'CLIENT',
 ];
 
@@ -107,6 +108,42 @@ const DEFAULTS: Record<string, RolePermissionsMap> = {
     auditoria: { ver: true },
     permisos: { ver: false, editar: false },
     reportes_crc: READ_ONLY,
+  },
+  COORDINADOR_JURIDICO: {
+    dashboard: { ver: true },
+    clientes: { ver: true, crear: true, editar: true, eliminar: false },
+    procesos: FULL,
+    actividades: FULL,
+    documentos: FULL,
+    finanzas: READ_ONLY,
+    usuarios: NO,
+    auditoria: { ver: true },
+    permisos: { ver: false, editar: false },
+    reportes_crc: NO,
+    // Área Jurídica
+    contratos: FULL,
+    candidatos: FULL,
+    terceros: FULL,
+    asesorias: FULL,
+    acompanamientos: FULL,
+  },
+  AUXILIAR_JURIDICO: {
+    dashboard: { ver: true },
+    clientes: READ_ONLY,
+    procesos: READ_ONLY,
+    actividades: WRITE,
+    documentos: { ver: true, crear: true, editar: false, eliminar: false },
+    finanzas: NO,
+    usuarios: NO,
+    auditoria: { ver: false },
+    permisos: { ver: false, editar: false },
+    reportes_crc: NO,
+    // Área Jurídica
+    contratos: WRITE,
+    candidatos: WRITE,
+    terceros: WRITE,
+    asesorias: WRITE,
+    acompanamientos: WRITE,
   },
   EJECUTIVO_SENIOR: {
     dashboard: { ver: true },
