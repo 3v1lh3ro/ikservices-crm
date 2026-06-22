@@ -69,7 +69,7 @@ const commercialStatusLabels: Record<string, string> = {
 const commercialAreaLabels: Record<string, string> = {
   MINTIC: 'Ministerio', COMMERCIAL: 'Comercial', ACCOUNTING: 'Contable', LEGAL: 'Jurídico',
 };
-const TABS = ['Informacion', 'Procesos', 'Actividades', 'Documentos'] as const;
+const TABS = ['Informacion', 'Procesos', 'Actividades', 'Documentos', 'Bitácora'] as const;
 type Tab = typeof TABS[number];
 
 export default function ClientDetailPage() {
@@ -81,6 +81,9 @@ export default function ClientDetailPage() {
   const [processes, setProcesses] = useState<any[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
   const [documents, setDocuments] = useState<any[]>([]);
+  const [notes, setNotes] = useState<any[]>([]);
+  const [newNote, setNewNote] = useState('');
+  const [savingNote, setSavingNote] = useState(false);
   const [showProcessModal, setShowProcessModal] = useState(false);
   const [showActivityModal, setShowActivityModal] = useState(false);
   const [showDocModal, setShowDocModal] = useState(false);
@@ -126,12 +129,47 @@ export default function ClientDetailPage() {
     } catch { /* silent */ }
   }, [id]);
 
+  const loadNotes = useCallback(async () => {
+    if (!id) return;
+    try {
+      const res = await api.get(`/client-notes/client/${id}`);
+      setNotes(res.data || []);
+    } catch { /* silent */ }
+  }, [id]);
+
   useEffect(() => { loadClient(); }, [loadClient]);
   useEffect(() => {
     if (tab === 'Procesos') loadProcesses();
     if (tab === 'Actividades') loadActivities();
     if (tab === 'Documentos') loadDocuments();
-  }, [tab, loadProcesses, loadActivities, loadDocuments]);
+    if (tab === 'Bitácora') loadNotes();
+  }, [tab, loadProcesses, loadActivities, loadDocuments, loadNotes]);
+
+  const addNote = async () => {
+    if (!newNote.trim() || !id) return;
+    setSavingNote(true);
+    try {
+      await api.post('/client-notes', { clientId: id, text: newNote.trim() });
+      setNewNote('');
+      loadNotes();
+      toast.success('Nota agregada');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message ?? 'Error al agregar la nota');
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
+  const deleteNote = async (noteId: string) => {
+    if (!confirm('¿Eliminar esta nota?')) return;
+    try {
+      await api.delete(`/client-notes/${noteId}`);
+      setNotes(prev => prev.filter(n => n.id !== noteId));
+      toast.success('Nota eliminada');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message ?? 'Error al eliminar');
+    }
+  };
 
   const updateActivityStatus = async (actId: string, status: string) => {
     try {
@@ -524,6 +562,53 @@ export default function ClientDetailPage() {
                 ))}
               </tbody>
             </table>
+          )}
+        </div>
+      )}
+
+      {/* TAB: Bitácora (notas / observaciones de llamadas) */}
+      {tab === 'Bitácora' && (
+        <div className="space-y-4">
+          <div className="card">
+            <h3 className="mb-2 font-semibold text-gray-900 dark:text-white">Nueva observación</h3>
+            <textarea
+              className="input min-h-[80px]"
+              value={newNote}
+              onChange={e => setNewNote(e.target.value)}
+              placeholder="Ej. Llamada 12/06: cliente interesado, pidió cotización CRC. Volver a contactar la próxima semana."
+            />
+            <div className="mt-2 flex justify-end">
+              <button onClick={addNote} disabled={savingNote || !newNote.trim()} className="btn-primary text-sm disabled:opacity-50">
+                {savingNote ? 'Guardando...' : 'Agregar observación'}
+              </button>
+            </div>
+          </div>
+
+          {notes.length === 0 ? (
+            <div className="card py-10 text-center text-gray-500 dark:text-gray-400">
+              No hay observaciones registradas
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {notes.map(n => (
+                <div key={n.id} className="card">
+                  <div className="mb-1 flex items-center justify-between">
+                    <span className="text-sm font-medium text-gray-900 dark:text-white">
+                      {n.author ? `${n.author.firstName} ${n.author.lastName}` : 'Sistema'}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-gray-400">
+                        {new Date(n.createdAt).toLocaleString('es-CO')}
+                      </span>
+                      <button onClick={() => deleteNote(n.id)} className="text-red-400 hover:text-red-600" title="Eliminar">
+                        <HiOutlineTrash className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <p className="whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300">{n.text}</p>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}

@@ -21,6 +21,7 @@ import { AccompanimentsModule } from './modules/accompaniments/accompaniments.mo
 import { CandidatesModule } from './modules/candidates/candidates.module';
 import { ThirdPartiesModule } from './modules/third-parties/third-parties.module';
 import { ElectronicInvoicesModule } from './modules/electronic-invoices/electronic-invoices.module';
+import { ClientNotesModule } from './modules/client-notes/client-notes.module';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 
 @Module({
@@ -67,6 +68,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     CandidatesModule,
     ThirdPartiesModule,
     ElectronicInvoicesModule,
+    ClientNotesModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
