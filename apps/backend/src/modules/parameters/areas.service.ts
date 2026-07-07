@@ -8,6 +8,7 @@ const SYSTEM_AREAS: { code: string; label: string; sortOrder: number }[] = [
   { code: 'MINTIC', label: 'MinTIC', sortOrder: 10 },
   { code: 'ACCOUNTING', label: 'Contable', sortOrder: 20 },
   { code: 'LEGAL', label: 'Jurídico', sortOrder: 30 },
+  { code: 'SST', label: 'SST', sortOrder: 35 },
   { code: 'COMMERCIAL', label: 'Comercial', sortOrder: 40 },
   { code: 'TECHNICAL', label: 'Técnico', sortOrder: 50 },
   { code: 'MARKETING', label: 'Marketing', sortOrder: 60 },

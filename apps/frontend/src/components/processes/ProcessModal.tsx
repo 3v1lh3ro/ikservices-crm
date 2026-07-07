@@ -77,6 +77,7 @@ const AREA_TYPES: Record<string, Array<[string, string]>> = {
     ['DATA_MIGRATION', 'Migración de datos'],
     ['INFRASTRUCTURE_CONFIG', 'Configuración de infraestructura'],
   ],
+  SST: [],
   MARKETING: [],
   OPERATIONS: [],
 };
@@ -85,6 +86,7 @@ const AREAS: Array<[string, string]> = [
   ['MINTIC', 'MinTIC'],
   ['ACCOUNTING', 'Contable'],
   ['LEGAL', 'Jurídico'],
+  ['SST', 'SST'],
   ['COMMERCIAL', 'Comercial'],
   ['TECHNICAL', 'Técnico'],
   ['MARKETING', 'Marketing'],
@@ -108,6 +110,7 @@ const SPECIAL_ASSIGNEES: Array<[string, string]> = [
   ['special:AREA_MINTIC', 'Área MinTIC'],
   ['special:AREA_ACCOUNTING', 'Área Contable'],
   ['special:AREA_LEGAL', 'Área Jurídica'],
+  ['special:AREA_SST', 'Área SST'],
   ['special:AREA_COMMERCIAL', 'Área Comercial'],
 ];
 const SPECIAL_LABELS: Record<string, string> = Object.fromEntries(
@@ -124,6 +127,7 @@ const DEFAULT_STAGES: Record<string, string[]> = {
   MINTIC: ['Documentos', 'Diligenciamiento', 'Revisión', 'Soporte', 'Entrega'],
   ACCOUNTING: ['Recepción', 'Conciliación', 'Declaración', 'Soporte', 'Entrega'],
   LEGAL: ['Revisión', 'Redacción', 'Aprobación', 'Entrega'],
+  SST: ['Diagnóstico', 'Planeación', 'Implementación', 'Seguimiento', 'Entrega'],
   COMMERCIAL: ['Prospección', 'Propuesta', 'Negociación', 'Cierre', 'Activación'],
   TECHNICAL: ['Solicitud', 'Diseño', 'Revisión', 'Publicación', 'Entrega'],
   MARKETING: ['Briefing', 'Plan', 'Ejecución', 'Medición'],

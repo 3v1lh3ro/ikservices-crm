@@ -9,6 +9,7 @@ const AREA_FOLDERS: Record<string, string[]> = {
   MINTIC: ['SER', 'HECAA', 'CRC', 'Poliza', 'Auditorias', 'Implementacion CUN', 'Mapa de cobertura', 'Pagina web normativa'],
   ACCOUNTING: ['RUT', 'Camara de Comercio', 'CC Representante Legal', 'CC Socio 1', 'CC Socio 2', 'CC Socio 3', 'Contrato', 'Facturas', 'Estados financieros', 'Declaraciones', 'Nomina electronica', 'Exogena'],
   LEGAL: ['Estatutos', 'Actas', 'Contratos', 'Requerimientos', 'PQRS'],
+  SST: ['SG-SST', 'Matriz de riesgos', 'Politicas y procedimientos', 'Capacitaciones', 'Examenes medicos', 'Actas COPASST', 'Reporte de incidentes'],
   COMMERCIAL: ['Propuestas', 'Cotizaciones', 'Ordenes de servicio'],
   TECHNICAL: ['Mapas de cobertura', 'Paginas web', 'Soportes tecnicos'],
 };
